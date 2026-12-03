@@ -10,7 +10,9 @@ import {
   registrarBipagem,
   buscarUltimasBipagens,
   buscarContagemPorRota,
+  existeConferencia,
   existeRecebimentoPrevio,
+  MENSAGEM_SEM_CONFERENCIA,
   tentarOverride,
 } from "@/lib/bipagem/registrar";
 import { dbOffline } from "@/lib/bipagem/db-offline";
@@ -538,6 +540,22 @@ export function BipagemConsole({
       return;
     }
 
+    // Entrega só libera códigos listados na Conferência, exceto no modo
+    // "Adicionar Sem Conferência" (lançamento manual, flag duplicado).
+    if (online && tipoEvento === "ENTREGA" && !duplicadoAtivo) {
+      let conferido = true;
+      try {
+        conferido = await existeConferencia(supabase, transportadoraId, codigo);
+      } catch {
+        // Rede instável: enfileira/insere e a checagem real acontece no sync.
+      }
+      if (!conferido) {
+        toast.error(MENSAGEM_SEM_CONFERENCIA);
+        adicionarEventoSessao(codigo, "erro");
+        return;
+      }
+    }
+
     if (online && tipoEvento === "ENTREGA" && bloqueioConfig !== "PERMITIR") {
       try {
         const jaRecebido = await existeRecebimentoPrevio(supabase, transportadoraId, codigo);
@@ -792,7 +810,7 @@ export function BipagemConsole({
 
       {seletorDuplicadoVisivel && (
         <div className="space-y-1">
-          <Label>Código único ou duplicado?</Label>
+          <Label>Código conferido ou sem conferência?</Label>
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
@@ -818,13 +836,13 @@ export function BipagemConsole({
                 duplicadoAtivo ? "border-foreground bg-foreground text-background" : "text-muted-foreground"
               )}
             >
-              Duplicado
+              Adicionar Sem Conferência
             </button>
-            {duplicadoAtivo && (
-              <span className="text-xs text-muted-foreground">
-                Mesmo código TBR pode ser bipado múltiplas vezes
-              </span>
-            )}
+            <span className="text-xs text-muted-foreground">
+              {duplicadoAtivo
+                ? "Lançamento manual: não verifica a Conferência e o mesmo código pode ser bipado múltiplas vezes"
+                : "Só aceita códigos listados na Conferência"}
+            </span>
           </div>
         </div>
       )}

@@ -3,8 +3,10 @@ import type { Database } from "@/lib/types/database.types";
 import { dbOffline, type ItemFila } from "./db-offline";
 import {
   buscarBloqueioConfig,
+  existeConferencia,
   existeRecebimentoPrevio,
   MENSAGEM_ENCOMENDA_JA_ENTREGUE,
+  MENSAGEM_SEM_CONFERENCIA,
   isEncomendaJaEntregue,
   isFalhaDeRede,
   isUniqueViolation,
@@ -25,6 +27,21 @@ export async function sincronizarFila(supabase: Supabase): Promise<void> {
 
     for (const item of pendentes) {
       if (!navigator.onLine || item.id === undefined) break;
+
+      if (item.payload.tipo_evento === "ENTREGA" && !item.payload.duplicado) {
+        const conferido = await existeConferencia(
+          supabase,
+          item.payload.transportadora_id,
+          item.payload.codigo
+        );
+        if (!conferido) {
+          await dbOffline.fila.update(item.id, {
+            status: "conflito",
+            erro: MENSAGEM_SEM_CONFERENCIA,
+          });
+          continue;
+        }
+      }
 
       if (item.payload.tipo_evento === "ENTREGA" && bloqueioConfig !== "PERMITIR") {
         const jaRecebido = await existeRecebimentoPrevio(

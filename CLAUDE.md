@@ -81,6 +81,7 @@ Uma Operação agrupa bipagens de **uma transportadora + um tipo de evento**. Ci
 
 - Import do Recebimento detecta o layout pela coluna "Nro. Entrega" (`src/lib/encomendas/planilha.ts`); cada linha vira `encomendas`; Nr. Entrega distinto segue o fluxo antigo de manifesto (auto-confirma RECEBIMENTO pelo regex). Layout antigo (coluna `codigo`) continua suportado.
 - Operação `CONFERENCIA` (`conferencia-console.tsx`): pesquisa encomendas (data importação + transportadora + texto em `encomendas.busca`), seleciona uma e bipa N códigos → bipagens `CONFERENCIA` com `encomenda_id`, rota padrão "Recebimento", sem motorista, sem regex.
+- Entrega só aceita códigos com bipagem `CONFERENCIA` (`existeConferencia` em `src/lib/bipagem/registrar.ts`, checado no console e no sync offline). Exceção: modo "Adicionar Sem Conferência" (flag `bipagens.duplicado = true`), que lança manualmente sem checar.
 - Entrega mostra dados da encomenda via RPC `encomendas_por_codigos` (`src/lib/encomendas/consulta.ts`) e exporta PDF paisagem (`src/lib/pdf/entregas.ts`).
 - `ALTER TYPE ... ADD VALUE` fica em migration própria (027): o valor só pode ser usado após commit.
 - Server Actions aceitam até 10 MB (`next.config.ts`) por causa do import de encomendas.

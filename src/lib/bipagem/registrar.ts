@@ -166,6 +166,27 @@ export async function existeRecebimentoPrevio(
   return (count ?? 0) > 0;
 }
 
+export const MENSAGEM_SEM_CONFERENCIA =
+  "Código não listado na Conferência. Use \"Adicionar Sem Conferência\" para lançar manualmente.";
+
+// Entrega só libera para o motorista códigos bipados na Conferência
+// (exceto no modo "Adicionar Sem Conferência", flag duplicado = true).
+export async function existeConferencia(
+  supabase: Supabase,
+  transportadoraId: string,
+  codigo: string
+): Promise<boolean> {
+  const { count, error } = await supabase
+    .from("bipagens")
+    .select("id", { count: "exact", head: true })
+    .eq("transportadora_id", transportadoraId)
+    .eq("codigo", codigo)
+    .eq("tipo_evento", "CONFERENCIA");
+
+  if (error) throw error;
+  return (count ?? 0) > 0;
+}
+
 export async function tentarOverride(
   supabase: Supabase,
   params: { senhaTentativa: string; codigo: string; operacaoId: string; rotaId: string }
