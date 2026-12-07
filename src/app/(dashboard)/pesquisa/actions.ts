@@ -9,7 +9,7 @@ import {
   consultarBipagens,
   type FiltrosPesquisa,
 } from "./consulta";
-import { formatarPrazo, formatarVolume } from "@/lib/encomendas/consulta";
+import { formatarDataBr, formatarPrazo, formatarVolume } from "@/lib/encomendas/consulta";
 
 const LIMITE_EXPORT = 20000;
 const LOTE = 1000;
@@ -43,6 +43,8 @@ export async function exportarPesquisa(filtros: FiltrosPesquisa) {
     const operacao = operacoes.get(b.operacao_id);
     const encomenda = encomendas.get(`${b.transportadora_id}|${b.codigo}`);
     return {
+      Romaneio: encomenda?.romaneio ?? "",
+      "Data Romaneio": formatarDataBr(encomenda?.data_romaneio),
       "Data/Hora": new Date(b.bipado_em).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }),
       Código: b.codigo,
       Tipo: TIPO_EVENTO_LABEL[b.tipo_evento] ?? b.tipo_evento,
@@ -51,6 +53,7 @@ export async function exportarPesquisa(filtros: FiltrosPesquisa) {
       Motorista: b.motorista_id ? motoristas.get(b.motorista_id) ?? "—" : "—",
       Colaborador: colaboradores.get(b.colaborador_id) ?? "—",
       "Nr. Entrega": encomenda?.nr_entrega ?? "",
+      Placa: encomenda?.placa ?? "",
       "Nota Fiscal": encomenda?.nota_fiscal ?? "",
       Destinatário: encomenda?.nome_pessoa ?? "",
       Endereço: encomenda?.endereco ?? "",

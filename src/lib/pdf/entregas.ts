@@ -1,17 +1,18 @@
 import { PDFDocument, PageSizes, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 
 export type LinhaPdfEntrega = {
-  codigo: string;
-  rota: string;
-  motorista: string;
-  bipadoEm: string;
-  volume: string;
   nrEntrega: string;
   notaFiscal: string;
+  pedido: string;
+  codigo: string;
+  placa: string;
   nomePessoa: string;
+  remetente: string;
+  volume: string;
   endereco: string;
   bairro: string;
-  prazo: string;
+  cep: string;
+  pontoReferencia: string;
 };
 
 type Coluna = { titulo: string; largura: number; valor: (l: LinhaPdfEntrega, i: number) => string };
@@ -27,17 +28,19 @@ const COR_CABECALHO = rgb(0.12, 0.16, 0.27);
 
 // Larguras somam 794pt = A4 paisagem (842pt) menos as margens.
 const COLUNAS: Coluna[] = [
-  { titulo: "#", largura: 22, valor: (_, i) => String(i + 1) },
-  { titulo: "Código", largura: 92, valor: (l) => l.codigo },
-  { titulo: "Rota", largura: 58, valor: (l) => l.rota },
-  { titulo: "Motorista", largura: 74, valor: (l) => l.motorista },
-  { titulo: "Vol.", largura: 30, valor: (l) => l.volume },
-  { titulo: "Nr. Entrega", largura: 70, valor: (l) => l.nrEntrega },
-  { titulo: "NF", largura: 50, valor: (l) => l.notaFiscal },
-  { titulo: "Destinatário", largura: 104, valor: (l) => l.nomePessoa },
-  { titulo: "Endereço", largura: 165, valor: (l) => l.endereco },
-  { titulo: "Bairro", largura: 82, valor: (l) => l.bairro },
-  { titulo: "Prazo", largura: 47, valor: (l) => l.prazo },
+  { titulo: "#", largura: 20, valor: (_, i) => String(i + 1) },
+  { titulo: "Nr. Entrega", largura: 62, valor: (l) => l.nrEntrega },
+  { titulo: "NF", largura: 46, valor: (l) => l.notaFiscal },
+  { titulo: "Pedido", largura: 58, valor: (l) => l.pedido },
+  { titulo: "Código", largura: 80, valor: (l) => l.codigo },
+  { titulo: "Placa", largura: 42, valor: (l) => l.placa },
+  { titulo: "Destinatário", largura: 92, valor: (l) => l.nomePessoa },
+  { titulo: "Remetente", largura: 72, valor: (l) => l.remetente },
+  { titulo: "Vol.", largura: 26, valor: (l) => l.volume },
+  { titulo: "Endereço", largura: 120, valor: (l) => l.endereco },
+  { titulo: "Bairro", largura: 70, valor: (l) => l.bairro },
+  { titulo: "CEP", largura: 40, valor: (l) => l.cep },
+  { titulo: "Ponto de Referência", largura: 66, valor: (l) => l.pontoReferencia },
 ];
 
 // Helvetica padrão do pdf-lib só codifica WinAnsi: troca o que não couber.

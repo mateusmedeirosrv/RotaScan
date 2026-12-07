@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import type { TipoEvento } from "@/lib/types/database.types";
+import { formatarDataBr } from "@/lib/encomendas/consulta";
 
 export function ExportarExcelButton({
   dataInicio,
@@ -61,6 +62,8 @@ export function ExportarExcelButton({
       }
 
       const linhas = data.linhas.map((l) => ({
+        Romaneio: l.romaneio ?? "",
+        "Data Romaneio": formatarDataBr(l.data_romaneio),
         "Tipo Encomenda": l.tipo_encomenda,
         "Tipo Evento": l.tipo_evento,
         Operação: l.operacao,
@@ -69,6 +72,8 @@ export function ExportarExcelButton({
         "Data/Hora da bipagem": new Date(l.data_hora).toLocaleString("pt-BR"),
         Motorista: l.motorista ?? "—",
         Código: l.codigo,
+        "Nr. Entrega": l.nr_entrega ?? "",
+        Placa: l.placa ?? "",
         Status: l.status,
         Motivo: l.motivo ?? "—",
         Duplicado: l.duplicado ? "Sim" : "Não",

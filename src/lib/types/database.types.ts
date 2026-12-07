@@ -29,6 +29,13 @@ export interface EncomendaResumo {
   prazo_texto: string | null;
   volumes: number | null;
   vol_nr: number | null;
+  romaneio: string | null;
+  data_romaneio: string | null;
+  placa: string | null;
+  remetente: string | null;
+  pedido: string | null;
+  cep: string | null;
+  ponto_referencia: string | null;
 }
 
 // Linha do painel de entregas pendentes da tela inicial (painel_entregas_pendentes)
@@ -55,6 +62,8 @@ export interface PainelPendenciaLinha {
 export type StatusOperacao = "EM_ANDAMENTO" | "FINALIZADA";
 
 export interface LinhaExport {
+  romaneio: string | null;
+  data_romaneio: string | null;
   tipo_encomenda: string;
   tipo_evento: string;
   operacao: string;
@@ -63,6 +72,8 @@ export interface LinhaExport {
   data_hora: string;
   motorista: string | null;
   codigo: string;
+  nr_entrega: string | null;
+  placa: string | null;
   status: "OK" | "Override aplicado";
   motivo: string | null;
   duplicado: boolean;

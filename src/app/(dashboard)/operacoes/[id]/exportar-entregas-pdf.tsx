@@ -8,18 +8,12 @@ import { Button } from "@/components/ui/button";
 import { gerarPdfEntregas, type LinhaPdfEntrega } from "@/lib/pdf/entregas";
 import {
   buscarEncomendasPorCodigos,
-  formatarPrazo,
   formatarVolume,
 } from "@/lib/encomendas/consulta";
 
 const PAGINA = 1000; // limite de linhas por request do PostgREST
 
-type BipagemPdf = {
-  codigo: string;
-  rota_id: string;
-  motorista_id: string | null;
-  bipado_em: string;
-};
+type BipagemPdf = { codigo: string };
 
 function formatarDataHora(iso: string) {
   return new Date(iso).toLocaleString("pt-BR", {
@@ -31,7 +25,8 @@ function formatarDataHora(iso: string) {
 }
 
 // PDF paisagem com as bipagens de Entrega da operação + dados da encomenda
-// (Volume, Nr. Entrega, NF, Destinatário, Endereço, Bairro, Prazo).
+// (Nr. Entrega, NF, Pedido, Placa, Destinatário, Remetente, Volume, Endereço,
+// Bairro, CEP, Ponto de Referência), ordenadas por Bairro › Endereço.
 export function ExportarEntregasPdfButton({
   operacaoId,
   transportadoraId,
@@ -55,7 +50,7 @@ export function ExportarEntregasPdfButton({
       for (let inicio = 0; ; inicio += PAGINA) {
         let query = supabase
           .from("bipagens")
-          .select("codigo, rota_id, motorista_id, bipado_em")
+          .select("codigo")
           .eq("operacao_id", operacaoId)
           .order("bipado_em", { ascending: true })
           .range(inicio, inicio + PAGINA - 1);
@@ -66,40 +61,45 @@ export function ExportarEntregasPdfButton({
         if (!data || data.length < PAGINA) break;
       }
 
-      const rotaIds = [...new Set(bipagens.map((b) => b.rota_id))];
-      const motoristaIds = [...new Set(bipagens.map((b) => b.motorista_id).filter((id): id is string => !!id))];
+      const encomendas = await buscarEncomendasPorCodigos(
+        supabase,
+        transportadoraId,
+        bipagens.map((b) => b.codigo)
+      );
 
-      const [{ data: rotas }, { data: motoristas }, encomendas] = await Promise.all([
-        rotaIds.length
-          ? supabase.from("rotas").select("id, nome").in("id", rotaIds)
-          : Promise.resolve({ data: [] as { id: string; nome: string }[] }),
-        motoristaIds.length
-          ? supabase.from("motoristas").select("id, nome").in("id", motoristaIds)
-          : Promise.resolve({ data: [] as { id: string; nome: string }[] }),
-        buscarEncomendasPorCodigos(supabase, transportadoraId, bipagens.map((b) => b.codigo)),
-      ]);
-
-      const nomeRota = new Map((rotas ?? []).map((r) => [r.id, r.nome]));
-      const nomeMotorista = new Map((motoristas ?? []).map((m) => [m.id, m.nome]));
+      const comparar = (x: string, y: string) =>
+        x.localeCompare(y, "pt-BR", { sensitivity: "base", numeric: true });
 
       const linhas: LinhaPdfEntrega[] = bipagens
         .map((b) => {
           const e = encomendas[b.codigo];
           return {
-            codigo: b.codigo,
-            rota: nomeRota.get(b.rota_id) ?? "",
-            motorista: (b.motorista_id && nomeMotorista.get(b.motorista_id)) || "",
-            bipadoEm: b.bipado_em,
-            volume: formatarVolume(e),
-            nrEntrega: e?.nr_entrega ?? "",
-            notaFiscal: e?.nota_fiscal ?? "",
-            nomePessoa: e?.nome_pessoa ?? "",
-            endereco: e?.endereco ?? "",
-            bairro: e?.bairro ?? "",
-            prazo: formatarPrazo(e),
+            linha: {
+              nrEntrega: e?.nr_entrega ?? "",
+              notaFiscal: e?.nota_fiscal ?? "",
+              pedido: e?.pedido ?? "",
+              codigo: b.codigo,
+              placa: e?.placa ?? "",
+              nomePessoa: e?.nome_pessoa ?? "",
+              remetente: e?.remetente ?? "",
+              volume: formatarVolume(e),
+              endereco: e?.endereco ?? "",
+              bairro: e?.bairro ?? "",
+              cep: e?.cep ?? "",
+              pontoReferencia: e?.ponto_referencia ?? "",
+            },
+            volNr: e?.vol_nr ?? 0,
           };
         })
-        .sort((a, b) => a.rota.localeCompare(b.rota, "pt-BR") || (a.bipadoEm < b.bipadoEm ? -1 : 1));
+        // Ordem de entrega: Bairro › Endereço › Destinatário › Volume
+        .sort(
+          (a, b) =>
+            comparar(a.linha.bairro, b.linha.bairro) ||
+            comparar(a.linha.endereco, b.linha.endereco) ||
+            comparar(a.linha.nomePessoa, b.linha.nomePessoa) ||
+            a.volNr - b.volNr
+        )
+        .map((x) => x.linha);
 
       const semDados = linhas.filter((l) => !l.nrEntrega).length;
       const escopoTexto = escopo === "rota" && rotaAtiva ? `Rota ${rotaAtiva.nome}` : "Todas as rotas";
