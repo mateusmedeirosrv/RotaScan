@@ -47,3 +47,7 @@ public/sw*
 
 .vercel
 .env*
+
+# Supabase CLI cache e documentos pessoais
+supabase/.temp/
+Correcoes/
