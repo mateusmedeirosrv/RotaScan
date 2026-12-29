@@ -1020,7 +1020,12 @@ export function BipagemConsole({
         }}
         supabase={supabase}
         operacaoId={operacaoId}
-        rotas={rotas}
+        transportadoraId={transportadoraId}
+        transportadoraNome={transportadoraNome}
+        dataOperacao={dataOperacao}
+        rota={rotas.find((r) => r.id === rotaAtivaId) ?? null}
+        motorista={motoristas.find((m) => m.id === motoristaAtivoId) ?? null}
+        motoristaObrigatorio={motoristaObrigatorio}
         onExcluida={aoExcluirBipagem}
       />
 

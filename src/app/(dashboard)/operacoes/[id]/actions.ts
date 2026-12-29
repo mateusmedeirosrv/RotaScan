@@ -301,12 +301,17 @@ export async function excluirOperacao(operacaoId: string) {
 
   const { data: operacao } = await supabase
     .from("operacoes")
-    .select("ativa")
+    .select("ativa, tipo_evento, data, status, galpao_id, transportadora_id, colaborador_id, iniciada_em, finalizada_em")
     .eq("id", operacaoId)
     .maybeSingle();
 
   if (!operacao) return { error: "Operação não encontrada." };
   if (operacao.ativa) return { error: "Apenas operações inativas podem ser excluídas." };
+
+  const { count: qtdBipagens } = await supabase
+    .from("bipagens")
+    .select("id", { count: "exact", head: true })
+    .eq("operacao_id", operacaoId);
 
   // Deleta dependentes sem CASCADE: manifesto_itens → manifestos → bipagens → operacao
   const { data: manifesto } = await supabase
@@ -329,7 +334,19 @@ export async function excluirOperacao(operacaoId: string) {
   await registrarAuditoria(supabase, {
     tipo: "operacao_excluida",
     descricao: "Operação inativa excluída permanentemente pelo admin.",
-    dados: { operacao_id: operacaoId },
+    // As bipagens apagadas ficam no registro 'bipagens_excluidas_lote' (trigger da migration 036).
+    dados: {
+      operacao_id: operacaoId,
+      tipo_evento: operacao.tipo_evento,
+      data: operacao.data,
+      status: operacao.status,
+      galpao_id: operacao.galpao_id,
+      transportadora_id: operacao.transportadora_id,
+      colaborador_id: operacao.colaborador_id,
+      iniciada_em: operacao.iniciada_em,
+      finalizada_em: operacao.finalizada_em,
+      quantidade_bipagens: qtdBipagens ?? null,
+    },
   });
 
   revalidatePath("/operacoes");

@@ -123,26 +123,39 @@ export async function buscarContagemPorRota(
   return contagens;
 }
 
-// Bipagens da operação (todas as rotas) cujo código contém o termo; sem termo, as mais recentes.
-export async function buscarBipagensOperacao(
+// Bipagens de uma rota + motorista da operação (a operação já fixa transportadora e data),
+// paginadas. motoristaId null = bipagens sem motorista (Recebimento/Conferência).
+// termo filtra pelo código.
+export async function buscarBipagensParaExclusao(
   supabase: Supabase,
-  operacaoId: string,
-  termo: string,
-  limite = 20
-): Promise<BipagemRow[]> {
+  filtro: {
+    operacaoId: string;
+    rotaId: string;
+    motoristaId: string | null;
+    termo: string;
+    pagina: number;
+    porPagina: number;
+  }
+): Promise<{ itens: BipagemRow[]; total: number }> {
+  const inicio = filtro.pagina * filtro.porPagina;
   let query = supabase
     .from("bipagens")
-    .select("*")
-    .eq("operacao_id", operacaoId)
+    .select("*", { count: "exact" })
+    .eq("operacao_id", filtro.operacaoId)
+    .eq("rota_id", filtro.rotaId)
     .order("bipado_em", { ascending: false })
-    .limit(limite);
+    .range(inicio, inicio + filtro.porPagina - 1);
 
-  const limpo = termo.trim();
+  query = filtro.motoristaId
+    ? query.eq("motorista_id", filtro.motoristaId)
+    : query.is("motorista_id", null);
+
+  const limpo = filtro.termo.trim();
   if (limpo) query = query.ilike("codigo", `%${limpo.replace(/[%_\\]/g, "\\$&")}%`);
 
-  const { data, error } = await query;
+  const { data, error, count } = await query;
   if (error) throw error;
-  return data ?? [];
+  return { itens: data ?? [], total: count ?? 0 };
 }
 
 export async function desfazerBipagem(supabase: Supabase, bipagemId: string): Promise<void> {
