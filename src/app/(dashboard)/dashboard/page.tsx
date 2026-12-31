@@ -2,6 +2,7 @@ import { requireAdminOrGerente } from "@/lib/auth/guards";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DashboardFiltros } from "./filtros";
 import { DashboardCharts } from "./charts";
+import { ImportacaoSection } from "./importacao-section";
 import { ExportarExcelButton } from "./exportar-excel-button";
 import type { TipoEvento } from "@/lib/types/database.types";
 
@@ -33,6 +34,10 @@ export default async function DashboardPage({
   const colaboradorIds   = params.colaboradores?.split(",").filter(Boolean) ?? [];
   const motoristaIds     = params.motoristas?.split(",").filter(Boolean) ?? [];
 
+  // Entregas de Importação não são bipagens: indicadores próprios, sem somar
+  const comImportacao = tiposEvento.length === 0 || tiposEvento.includes("ENTREGA_IMPORTACAO");
+  const soImportacao = tiposEvento.length === 1 && comImportacao;
+
   const [
     { data: galpoes },
     { data: transportadoras },
@@ -41,6 +46,7 @@ export default async function DashboardPage({
     { data: colaboradores },
     { data: motoristas },
     { data: kpis, error: kpisError },
+    { data: importacao },
   ] = await Promise.all([
     papel === "admin"
       ? supabase.from("galpoes").select("id, nome").order("nome")
@@ -65,6 +71,17 @@ export default async function DashboardPage({
       p_colaborador_ids:    colaboradorIds.length > 0 ? colaboradorIds : null,
       p_motorista_ids:      motoristaIds.length > 0 ? motoristaIds : null,
     }),
+    comImportacao
+      ? supabase.rpc("dashboard_entregas_importadas", {
+          p_data_inicio:        dataInicio,
+          p_data_fim:           dataFim,
+          p_galpao_ids:         galpaoIds.length > 0 ? galpaoIds : null,
+          p_transportadora_ids: transportadoraIds.length > 0 ? transportadoraIds : null,
+          p_operacao_ids:       operacaoIds.length > 0 ? operacaoIds : null,
+          p_colaborador_ids:    colaboradorIds.length > 0 ? colaboradorIds : null,
+          p_motorista_ids:      motoristaIds.length > 0 ? motoristaIds : null,
+        })
+      : Promise.resolve({ data: null }),
   ]);
 
   if (kpisError) throw new Error(kpisError.message);
@@ -76,14 +93,12 @@ export default async function DashboardPage({
     DEVOLUCAO_ORIGEM: "Devolução à Origem",
     RETORNO: "Retorno",
     CONFERENCIA: "Conferência",
+    ENTREGA_IMPORTACAO: "Entregas de Importação",
   };
-  // Entregas de Importação não geram bipagens: fora dos filtros do Dashboard
-  const operacoes = (operacoesRaw ?? [])
-    .filter((o) => o.tipo_evento !== "ENTREGA_IMPORTACAO")
-    .map((o) => ({
-      id: o.id,
-      nome: `${transportadorasPorId.get(o.transportadora_id) ?? "—"} · ${TIPO_EVENTO_LABEL[o.tipo_evento]} · ${o.data}`,
-    }));
+  const operacoes = (operacoesRaw ?? []).map((o) => ({
+    id: o.id,
+    nome: `${transportadorasPorId.get(o.transportadora_id) ?? "—"} · ${TIPO_EVENTO_LABEL[o.tipo_evento]} · ${o.data}`,
+  }));
 
   const dados = kpis ?? {
     total: 0,
@@ -145,7 +160,8 @@ export default async function DashboardPage({
         motoristasSelecionados={motoristaIds}
       />
 
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-4 xl:grid-cols-7">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        {!soImportacao && (<>
         <Card>
           <CardHeader>
             <CardTitle className="text-sm text-muted-foreground">Total bipado</CardTitle>
@@ -207,9 +223,24 @@ export default async function DashboardPage({
           </CardHeader>
           <CardContent className="text-2xl font-semibold">{dados.overrides_aplicados}</CardContent>
         </Card>
+        </>)}
+        {comImportacao && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-sm text-muted-foreground">Entregas de Importação</CardTitle>
+            </CardHeader>
+            <CardContent className="text-2xl font-semibold">{importacao?.total ?? "—"}</CardContent>
+          </Card>
+        )}
       </div>
 
-      <DashboardCharts dados={dados} diferencaAbs={diferencaAbs} diferencaPct={diferencaPct} />
+      {!soImportacao && (
+        <DashboardCharts dados={dados} diferencaAbs={diferencaAbs} diferencaPct={diferencaPct} />
+      )}
+
+      {comImportacao && (
+        <ImportacaoSection dados={importacao} rotaFiltrada={rotaIds.length > 0} />
+      )}
     </main>
   );
 }

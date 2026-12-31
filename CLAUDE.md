@@ -88,9 +88,9 @@ Uma Operação agrupa bipagens de **uma transportadora + um tipo de evento**. Ci
 
 ### Entregas de Importação
 
-- Operação `ENTREGA_IMPORTACAO`: importa planilhas (mesmo layout do Recebimento + "Motorista Login") para `entregas_importadas`, **só para consulta**. Não gera bipagens/encomendas, não valida contra Recebimento/Conferência/Entrega e não entra no Dashboard.
+- Operação `ENTREGA_IMPORTACAO`: importa planilhas (mesmo layout do Recebimento + "Motorista Login") para `entregas_importadas`, **só para consulta**. Não gera bipagens/encomendas, não valida contra Recebimento/Conferência/Entrega. No Dashboard tem card, gráficos e aba de Excel próprios (`dashboard_entregas_importadas`, migration 039) e **não soma** nos indicadores de bipagem, para não contar a remessa em dobro.
 - Vários arquivos por operação; reimportar a mesma linha (galpão + transportadora + `chave`) é ignorado.
-- Busca em `/pesquisa/importacao` (`src/lib/entregas-importadas/consulta.ts`): remessa, destinatário, motorista. `normalizarBusca` (TS) e `normalizar_busca` (SQL) precisam continuar equivalentes.
+- Busca em `/pesquisa` (tipo "Entregas de Importação") e em `/pesquisa/importacao` (`src/lib/entregas-importadas/consulta.ts`): remessa, destinatário, motorista. `normalizarBusca` (TS) e `normalizar_busca` (SQL) precisam continuar equivalentes.
 
 ### Tela de bipagem (crítica de performance)
 

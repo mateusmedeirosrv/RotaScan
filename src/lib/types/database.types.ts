@@ -124,6 +124,23 @@ export interface DashboardKpis {
   overrides_aplicados: number;
 }
 
+// Entregas de Importação no Dashboard (função dashboard_entregas_importadas)
+export interface DashboardImportacao {
+  total: number;
+  por_dia: { dia: string; total: number }[];
+  por_motorista: ({ nome: string } & RankingItem)[];
+}
+
+type FiltrosImportacaoArgs = {
+  p_data_inicio: string;
+  p_data_fim: string;
+  p_galpao_ids?: string[] | null;
+  p_transportadora_ids?: string[] | null;
+  p_operacao_ids?: string[] | null;
+  p_colaborador_ids?: string[] | null;
+  p_motorista_ids?: string[] | null;
+};
+
 export interface Database {
   public: {
     Tables: {
@@ -484,6 +501,14 @@ export interface Database {
       contar_entregas_importadas: {
         Args: { p_operacao_ids: string[] };
         Returns: { operacao_id: string; total: number }[];
+      };
+      entregas_importadas_filtradas: {
+        Args: FiltrosImportacaoArgs;
+        Returns: Database["public"]["Tables"]["entregas_importadas"]["Row"][];
+      };
+      dashboard_entregas_importadas: {
+        Args: FiltrosImportacaoArgs;
+        Returns: DashboardImportacao;
       };
       motoristas_entregas_importadas: {
         Args: Record<string, never>;

@@ -1,6 +1,10 @@
 import type { createClient } from "@/lib/supabase/server";
 import type { EncomendaResumo, TipoEvento } from "@/lib/types/database.types";
 import { buscarEncomendasPorCodigos } from "@/lib/encomendas/consulta";
+import {
+  consultarEntregasImportadas,
+  filtrosImportacaoDoTexto,
+} from "@/lib/entregas-importadas/consulta";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -10,6 +14,7 @@ export const TIPO_EVENTO_LABEL: Record<string, string> = {
   DEVOLUCAO_ORIGEM: "Devolução à Origem",
   RETORNO: "Retorno",
   CONFERENCIA: "Conferência",
+  ENTREGA_IMPORTACAO: "Entregas de Importação",
 };
 
 export type FiltrosPesquisa = {
@@ -99,6 +104,35 @@ export function consultarBipagens(
   if (filtros.dataFim) query = query.lte("bipado_em", `${filtros.dataFim}T23:59:59.999${FUSO}`);
 
   return query;
+}
+
+const TIPO_IMPORTACAO = "ENTREGA_IMPORTACAO";
+
+// Entregas de Importação não são bipagens: têm consulta e tabela próprias.
+export function tiposSelecionados(filtros: FiltrosPesquisa) {
+  const importacao = filtros.tipos.includes(TIPO_IMPORTACAO);
+  return { importacao, bipagens: !importacao || filtros.tipos.length > 1 };
+}
+
+// Mesmos filtros da tela aplicados às Entregas de Importação. O período usa a
+// data do romaneio; Rota e Colaborador não existem na planilha.
+export function consultarImportacao(
+  supabase: Supabase,
+  filtros: FiltrosPesquisa,
+  motoristas: { id: string; nome: string }[]
+) {
+  return consultarEntregasImportadas(
+    supabase,
+    {
+      ...filtrosImportacaoDoTexto(filtros.codigo),
+      dataInicio: filtros.dataInicio,
+      dataFim: filtros.dataFim,
+    },
+    {
+      transportadoraIds: filtros.transportadoras,
+      nomesMotoristas: motoristas.filter((m) => filtros.motoristas.includes(m.id)).map((m) => m.nome),
+    }
+  );
 }
 
 // Entregas, retornos e entregas líquidas (Entrega − Retorno) dentro dos

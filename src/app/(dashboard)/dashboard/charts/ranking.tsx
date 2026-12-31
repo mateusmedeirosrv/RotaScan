@@ -6,8 +6,10 @@ import { CHART_SEQUENTIAL_BLUE } from "@/lib/charts/theme";
 
 export function RankingChart({
   dados,
+  unidade = "bipagens",
 }: {
   dados: { nome: string; total: number; dias_trabalhados: number; media_dia: number }[];
+  unidade?: string;
 }) {
   const options: Highcharts.Options = {
     chart: { type: "bar" },
@@ -16,7 +18,7 @@ export function RankingChart({
     tooltip: {
       pointFormatter(this: Highcharts.Point) {
         const d = dados[this.index];
-        return `<b>${d.total}</b> bipagens<br/>média de <b>${d.media_dia}</b>/dia (${d.dias_trabalhados} dia(s) trabalhado(s))`;
+        return `<b>${d.total}</b> ${unidade}<br/>média de <b>${d.media_dia}</b>/dia (${d.dias_trabalhados} dia(s) trabalhado(s))`;
       },
     },
     legend: { enabled: false },

@@ -16,11 +16,14 @@ import {
   carregarEncomendas,
   carregarOperacoes,
   consultarBipagens,
+  consultarImportacao,
   filtrosParaParams,
   lerFiltros,
   resumoEntregaRetorno,
+  tiposSelecionados,
 } from "./consulta";
 import { PesquisaFiltros } from "./pesquisa-filtros";
+import { EntregasImportadasTabela } from "@/components/entregas-importadas-tabela";
 import { PesquisaAbas } from "./pesquisa-abas";
 import { ExportarPesquisaButton } from "./exportar-button";
 import {
@@ -44,7 +47,10 @@ export default async function PesquisaPage({
   const inicio = (pagina - 1) * POR_PAGINA;
 
   // O mesmo texto também é procurado nas Entregas de Importação (outra aba)
-  const filtrosImportacao = filtros.codigo.trim() ? filtrosImportacaoDoTexto(filtros.codigo) : null;
+  // quando o tipo Entregas de Importação não está marcado no filtro.
+  const tipos = tiposSelecionados(filtros);
+  const filtrosImportacao =
+    filtros.codigo.trim() && !tipos.importacao ? filtrosImportacaoDoTexto(filtros.codigo) : null;
 
   const [cadastros, { data: bipagens, count, error }, resumo, importacao] = await Promise.all([
     carregarCadastros(supabase),
@@ -54,6 +60,17 @@ export default async function PesquisaPage({
       ? consultarEntregasImportadas(supabase, filtrosImportacao, { apenasContagem: true })
       : Promise.resolve({ count: 0 }),
   ]);
+
+  // Com outros tipos junto, mostra só a primeira página aqui e um link para o
+  // restante; sozinho, usa a paginação da tela.
+  const inicioImportadas = tipos.bipagens ? 0 : inicio;
+  const importadas = tipos.importacao
+    ? await consultarImportacao(supabase, filtros, cadastros.motoristas).range(
+        inicioImportadas,
+        inicioImportadas + POR_PAGINA - 1
+      )
+    : null;
+  const totalImportadas = importadas?.count ?? 0;
 
   const [operacoes, encomendas] = await Promise.all([
     carregarOperacoes(
@@ -70,7 +87,10 @@ export default async function PesquisaPage({
   const colaboradores = nomes(cadastros.colaboradores);
 
   const total = count ?? 0;
-  const totalPaginas = Math.max(1, Math.ceil(total / POR_PAGINA));
+  const totalPaginas = Math.max(
+    1,
+    Math.ceil((tipos.bipagens ? total : totalImportadas) / POR_PAGINA)
+  );
 
   function linkPagina(destino: number) {
     const p = filtrosParaParams(filtros);
@@ -82,7 +102,7 @@ export default async function PesquisaPage({
     <main className="space-y-4 p-6">
       <div className="flex items-center justify-between gap-4">
         <h1 className="text-xl font-semibold">Pesquisa</h1>
-        <ExportarPesquisaButton filtros={filtros} disabled={total === 0} />
+        <ExportarPesquisaButton filtros={filtros} disabled={total + totalImportadas === 0} />
       </div>
 
       <PesquisaAbas ativa="bipagens" />
@@ -106,7 +126,40 @@ export default async function PesquisaPage({
         </Link>
       )}
 
-      {error ? (
+      {importadas && (
+        <section className="space-y-2">
+          <h2 className="text-sm font-medium">Entregas de Importação</h2>
+          {importadas.error ? (
+            <p className="text-sm text-red-600">
+              Não foi possível carregar as entregas de importação.
+            </p>
+          ) : (
+            <>
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                <span>{totalImportadas.toLocaleString("pt-BR")} entrega(s) encontrada(s)</span>
+                {(filtros.rotas.length > 0 || filtros.colaboradores.length > 0) && (
+                  <span>Os filtros Rota e Colaborador não se aplicam a este tipo.</span>
+                )}
+                {tipos.bipagens && totalImportadas > POR_PAGINA && (
+                  <Link
+                    href={`/pesquisa?${filtrosParaParams({ ...filtros, tipos: ["ENTREGA_IMPORTACAO"] })}`}
+                    className="text-foreground underline"
+                  >
+                    Mostrando {POR_PAGINA} · ver todas
+                  </Link>
+                )}
+              </div>
+              <EntregasImportadasTabela
+                entregas={importadas.data ?? []}
+                vazio="Nenhuma entrega de importação encontrada."
+                linkOperacao
+              />
+            </>
+          )}
+        </section>
+      )}
+
+      {tipos.bipagens && (error ? (
         <p className="text-sm text-red-600">Não foi possível carregar a pesquisa.</p>
       ) : (
         <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm text-muted-foreground">
@@ -130,9 +183,9 @@ export default async function PesquisaPage({
             </>
           )}
         </div>
-      )}
+      ))}
 
-      <div className="overflow-x-auto">
+      {tipos.bipagens && <div className="overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow>
@@ -226,7 +279,7 @@ export default async function PesquisaPage({
             )}
           </TableBody>
         </Table>
-      </div>
+      </div>}
 
       {totalPaginas > 1 && (
         <div className="flex items-center justify-end gap-2 text-sm">

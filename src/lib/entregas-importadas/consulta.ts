@@ -99,10 +99,27 @@ export function filtrosImportacaoDoTexto(texto: string): FiltrosImportacao {
   };
 }
 
+// Motorista cadastrado → condição sobre os nomes da planilha: todas as palavras
+// do nome aparecem ("CLEITON MORAIS" no login), ou o apelido da planilha é uma
+// delas ("FONSECA" para "Lucienio Rodrigues Fonseca"). busca_motorista começa
+// pelo apelido, seguido de espaço.
+function condicaoMotorista(nome: string): string | null {
+  const termos = (normalizarBusca(nome).match(/[a-z0-9]+/g) ?? []).filter((t) => t.length > 2);
+  if (!termos.length) return null;
+  const todas = termos.map((t) => `busca_motorista.like."%${t}%"`).join(",");
+  const apelido = termos.map((t) => `busca_motorista.like."${t} %"`).join(",");
+  return `and(${todas}),${apelido}`;
+}
+
 export function consultarEntregasImportadas(
   supabase: Supabase,
   filtros: FiltrosImportacao,
-  opcoes: { apenasContagem?: boolean } = {}
+  opcoes: {
+    apenasContagem?: boolean;
+    transportadoraIds?: string[];
+    // Nomes de motoristas cadastrados (filtro Motorista da Pesquisa)
+    nomesMotoristas?: string[];
+  } = {}
 ) {
   let query = supabase
     .from("entregas_importadas")
@@ -131,6 +148,14 @@ export function consultarEntregasImportadas(
   if (filtros.dataInicio) query = query.gte("data_romaneio", filtros.dataInicio);
   if (filtros.dataFim) query = query.lte("data_romaneio", filtros.dataFim);
   if (filtros.operacao) query = query.eq("operacao_id", filtros.operacao);
+
+  if (opcoes.transportadoraIds?.length) {
+    query = query.in("transportadora_id", opcoes.transportadoraIds);
+  }
+  if (opcoes.nomesMotoristas?.length) {
+    const condicoes = opcoes.nomesMotoristas.map(condicaoMotorista).filter(Boolean);
+    if (condicoes.length) query = query.or(condicoes.join(","));
+  }
 
   if (opcoes.apenasContagem) return query;
   return query

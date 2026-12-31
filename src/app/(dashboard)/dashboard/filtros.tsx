@@ -21,6 +21,7 @@ const TIPO_EVENTO_OPCOES = [
   { id: "DEVOLUCAO_ORIGEM", nome: "Devolução à Origem" },
   { id: "RETORNO", nome: "Retorno" },
   { id: "CONFERENCIA", nome: "Conferência" },
+  { id: "ENTREGA_IMPORTACAO", nome: "Entregas de Importação" },
 ];
 
 type Opcao = { id: string; nome: string };
