@@ -77,10 +77,13 @@ export default async function DashboardPage({
     RETORNO: "Retorno",
     CONFERENCIA: "Conferência",
   };
-  const operacoes = (operacoesRaw ?? []).map((o) => ({
-    id: o.id,
-    nome: `${transportadorasPorId.get(o.transportadora_id) ?? "—"} · ${TIPO_EVENTO_LABEL[o.tipo_evento]} · ${o.data}`,
-  }));
+  // Entregas de Importação não geram bipagens: fora dos filtros do Dashboard
+  const operacoes = (operacoesRaw ?? [])
+    .filter((o) => o.tipo_evento !== "ENTREGA_IMPORTACAO")
+    .map((o) => ({
+      id: o.id,
+      nome: `${transportadorasPorId.get(o.transportadora_id) ?? "—"} · ${TIPO_EVENTO_LABEL[o.tipo_evento]} · ${o.data}`,
+    }));
 
   const dados = kpis ?? {
     total: 0,

@@ -30,6 +30,7 @@ export const TIPO_EVENTO_LABEL: Record<string, string> = {
   DEVOLUCAO_ORIGEM: "Devolução à Origem",
   RETORNO: "Retorno",
   CONFERENCIA: "Conferência",
+  ENTREGA_IMPORTACAO: "Entregas de Importação",
 };
 
 export const TIPO_EVENTO_COLOR: Record<string, string> = {

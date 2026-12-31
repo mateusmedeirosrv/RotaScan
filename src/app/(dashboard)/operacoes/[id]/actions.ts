@@ -7,6 +7,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import type { createClient } from "@/lib/supabase/server";
 import type { EncomendaInput } from "@/lib/encomendas/planilha";
 
+import type { EntregaImportadaInput } from "@/lib/entregas-importadas/consulta";
+
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 type ManifestoItemInput = { codigo: string; descricao: string | null };
 
@@ -209,6 +211,63 @@ export async function importarManifesto(
   return { error: null };
 }
 
+// Entregas de Importação: grava as linhas da planilha só para consulta na
+// Pesquisa. Não valida nem gera Recebimento, Conferência ou Entrega. Linhas já
+// importadas são ignoradas, então repetir o envio após uma falha é seguro.
+export async function importarEntregas(
+  operacaoId: string,
+  nomeArquivo: string,
+  entregas: EntregaImportadaInput[]
+) {
+  const { supabase } = await requireAuth();
+
+  const { data: operacao } = await supabase
+    .from("operacoes")
+    .select("status, tipo_evento, transportadora_id, galpao_id")
+    .eq("id", operacaoId)
+    .maybeSingle();
+
+  if (!operacao || operacao.tipo_evento !== "ENTREGA_IMPORTACAO") {
+    return { error: "Operação inválida para importação de entregas.", importadas: 0 };
+  }
+  if (operacao.status !== "EM_ANDAMENTO") {
+    return { error: "A operação já foi finalizada.", importadas: 0 };
+  }
+  if (!entregas.length) return { error: "A planilha não tem entregas.", importadas: 0 };
+
+  let importadas = 0;
+  for (let i = 0; i < entregas.length; i += LOTE_ENCOMENDAS) {
+    const { data, error } = await supabase
+      .from("entregas_importadas")
+      .upsert(
+        entregas.slice(i, i + LOTE_ENCOMENDAS).map((entrega) => ({
+          ...entrega,
+          nome_arquivo: nomeArquivo,
+          operacao_id: operacaoId,
+          galpao_id: operacao.galpao_id,
+          transportadora_id: operacao.transportadora_id,
+        })),
+        { onConflict: "galpao_id,transportadora_id,chave", ignoreDuplicates: true }
+      )
+      .select("id");
+
+    if (error) {
+      if (importadas) revalidatePath(`/operacoes/${operacaoId}`);
+      return {
+        error: importadas
+          ? `A importação parou após ${importadas} entrega(s). Importe o mesmo arquivo de novo para completar.`
+          : "Não foi possível importar as entregas. Tente novamente.",
+        importadas,
+      };
+    }
+    importadas += data?.length ?? 0;
+  }
+
+  revalidatePath(`/operacoes/${operacaoId}`);
+  revalidatePath("/operacoes");
+  return { error: null, importadas };
+}
+
 export async function finalizarOperacao(operacaoId: string, confirmarSemManifesto = false) {
   const { supabase } = await requireAuth();
 
@@ -313,6 +372,12 @@ export async function excluirOperacao(operacaoId: string) {
     .select("id", { count: "exact", head: true })
     .eq("operacao_id", operacaoId);
 
+  // entregas_importadas sai em cascata com a operação
+  const { count: qtdImportadas } = await supabase
+    .from("entregas_importadas")
+    .select("id", { count: "exact", head: true })
+    .eq("operacao_id", operacaoId);
+
   // Deleta dependentes sem CASCADE: manifesto_itens → manifestos → bipagens → operacao
   const { data: manifesto } = await supabase
     .from("manifestos")
@@ -346,6 +411,7 @@ export async function excluirOperacao(operacaoId: string) {
       iniciada_em: operacao.iniciada_em,
       finalizada_em: operacao.finalizada_em,
       quantidade_bipagens: qtdBipagens ?? null,
+      quantidade_entregas_importadas: qtdImportadas ?? null,
     },
   });
 

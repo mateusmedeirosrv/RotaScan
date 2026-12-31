@@ -21,7 +21,13 @@ import {
   resumoEntregaRetorno,
 } from "./consulta";
 import { PesquisaFiltros } from "./pesquisa-filtros";
+import { PesquisaAbas } from "./pesquisa-abas";
 import { ExportarPesquisaButton } from "./exportar-button";
+import {
+  consultarEntregasImportadas,
+  filtrosImportacaoDoTexto,
+  filtrosImportacaoParaParams,
+} from "@/lib/entregas-importadas/consulta";
 import { formatarPrazo, formatarVolume } from "@/lib/encomendas/consulta";
 
 const POR_PAGINA = 100;
@@ -37,10 +43,16 @@ export default async function PesquisaPage({
   const pagina = Math.max(1, Number(params.pagina) || 1);
   const inicio = (pagina - 1) * POR_PAGINA;
 
-  const [cadastros, { data: bipagens, count, error }, resumo] = await Promise.all([
+  // O mesmo texto também é procurado nas Entregas de Importação (outra aba)
+  const filtrosImportacao = filtros.codigo.trim() ? filtrosImportacaoDoTexto(filtros.codigo) : null;
+
+  const [cadastros, { data: bipagens, count, error }, resumo, importacao] = await Promise.all([
     carregarCadastros(supabase),
     consultarBipagens(supabase, filtros, { contar: true }).range(inicio, inicio + POR_PAGINA - 1),
     resumoEntregaRetorno(supabase, filtros),
+    filtrosImportacao
+      ? consultarEntregasImportadas(supabase, filtrosImportacao, { apenasContagem: true })
+      : Promise.resolve({ count: 0 }),
   ]);
 
   const [operacoes, encomendas] = await Promise.all([
@@ -73,6 +85,8 @@ export default async function PesquisaPage({
         <ExportarPesquisaButton filtros={filtros} disabled={total === 0} />
       </div>
 
+      <PesquisaAbas ativa="bipagens" />
+
       <PesquisaFiltros
         key={JSON.stringify(filtros)}
         filtrosAtuais={filtros}
@@ -81,6 +95,16 @@ export default async function PesquisaPage({
         rotas={cadastros.rotas}
         colaboradores={cadastros.colaboradores}
       />
+
+      {filtrosImportacao && (importacao.count ?? 0) > 0 && (
+        <Link
+          href={`/pesquisa/importacao?${filtrosImportacaoParaParams(filtrosImportacao)}`}
+          className="block rounded-lg border px-4 py-3 text-sm hover:bg-muted"
+        >
+          <strong>{importacao.count?.toLocaleString("pt-BR")}</strong> resultado(s) para esta busca em
+          Entregas de Importação →
+        </Link>
+      )}
 
       {error ? (
         <p className="text-sm text-red-600">Não foi possível carregar a pesquisa.</p>

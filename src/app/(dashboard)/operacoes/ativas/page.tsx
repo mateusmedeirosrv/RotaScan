@@ -9,6 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { contarEntregasImportadas } from "@/lib/entregas-importadas/consulta";
 import { ForcarFinalizacaoButton } from "./forcar-finalizacao-button";
 
 const TIPO_EVENTO_LABEL: Record<string, string> = {
@@ -17,6 +18,7 @@ const TIPO_EVENTO_LABEL: Record<string, string> = {
   DEVOLUCAO_ORIGEM: "Devolução à Origem",
   RETORNO: "Retorno",
   CONFERENCIA: "Conferência",
+  ENTREGA_IMPORTACAO: "Entregas de Importação",
 };
 
 export default async function OperacoesAtivasPage() {
@@ -52,6 +54,9 @@ export default async function OperacoesAtivasPage() {
       (quantidadePorOperacao.get(bipagem.operacao_id) ?? 0) + 1
     );
   }
+
+  const importadas = await contarEntregasImportadas(supabase, operacoes ?? []);
+  for (const [operacaoId, total] of importadas) quantidadePorOperacao.set(operacaoId, total);
 
   return (
     <main className="space-y-4 p-6">

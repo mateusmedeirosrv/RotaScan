@@ -115,8 +115,15 @@ function mapearColunas(cabecalho: unknown[]): Partial<Record<Campo, number>> {
 
 export type ResultadoPlanilhaEncomendas = {
   encomendas: EncomendaInput[];
+  // "Motorista Login" de cada encomenda (mesma ordem), só o nome, sem o CPF.
+  motoristasLogin: (string | null)[];
   camposAusentes: Campo[];
 };
+
+// "000.000.000-00 - NOME DO MOTORISTA" → "NOME DO MOTORISTA"
+function nomeDoLogin(valor: unknown): string | null {
+  return texto(texto(valor)?.replace(/^[\d.\-/\s]+/, ""));
+}
 
 // Lê a planilha no layout de encomendas. Retorna null se não for esse layout
 // (sem coluna "Nro. Entrega"), para o chamador cair no layout antigo de
@@ -132,7 +139,9 @@ export function lerPlanilhaEncomendas(sheet: WorkSheet): ResultadoPlanilhaEncome
   if (colunas.nr_entrega === undefined) return null;
 
   const camposAusentes = (Object.keys(ALIASES) as Campo[]).filter((c) => colunas[c] === undefined);
+  const colunaLogin = linhasRaw[0].findIndex((c) => normalizarCabecalho(c) === "motoristalogin");
   const encomendas: EncomendaInput[] = [];
+  const motoristasLogin: (string | null)[] = [];
 
   for (let i = 1; i < linhasRaw.length; i++) {
     const raw = linhasRaw[i] ?? [];
@@ -157,9 +166,10 @@ export function lerPlanilhaEncomendas(sheet: WorkSheet): ResultadoPlanilhaEncome
     const encomenda = registro as EncomendaInput;
     if (!encomenda.nr_entrega) continue;
     encomendas.push(encomenda);
+    motoristasLogin.push(colunaLogin >= 0 ? nomeDoLogin(raw[colunaLogin]) : null);
   }
 
-  return { encomendas, camposAusentes };
+  return { encomendas, motoristasLogin, camposAusentes };
 }
 
 export const ROTULO_CAMPO: Record<Campo, string> = {

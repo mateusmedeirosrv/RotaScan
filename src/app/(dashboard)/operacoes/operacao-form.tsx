@@ -37,6 +37,7 @@ const TIPOS_EVENTO: { value: TipoEvento; label: string }[] = [
   { value: "DEVOLUCAO_ORIGEM", label: "Devolução à Origem" },
   { value: "RETORNO", label: "Retorno" },
   { value: "CONFERENCIA", label: "Conferência" },
+  { value: "ENTREGA_IMPORTACAO", label: "Entregas de Importação" },
 ];
 
 function hoje() {
@@ -47,7 +48,14 @@ const schema = z.object({
   galpao_id: z.string().min(1, "Selecione o galpão"),
   transportadora_id: z.string().min(1, "Selecione a transportadora"),
   data: z.string().min(1, "Informe a data"),
-  tipo_evento: z.enum(["RECEBIMENTO", "ENTREGA", "DEVOLUCAO_ORIGEM", "RETORNO", "CONFERENCIA"]),
+  tipo_evento: z.enum([
+    "RECEBIMENTO",
+    "ENTREGA",
+    "DEVOLUCAO_ORIGEM",
+    "RETORNO",
+    "CONFERENCIA",
+    "ENTREGA_IMPORTACAO",
+  ]),
 });
 
 type FormData = z.infer<typeof schema>;

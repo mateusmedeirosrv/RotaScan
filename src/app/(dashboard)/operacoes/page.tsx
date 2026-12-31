@@ -9,6 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { contarEntregasImportadas } from "@/lib/entregas-importadas/consulta";
 import { OperacaoFormDialog } from "./operacao-form";
 import { OperacoesFiltros } from "./operacoes-filtros";
 import type { TipoEvento, StatusOperacao } from "@/lib/types/database.types";
@@ -19,6 +20,7 @@ const TIPO_EVENTO_LABEL: Record<string, string> = {
   DEVOLUCAO_ORIGEM: "Devolução à Origem",
   RETORNO: "Retorno",
   CONFERENCIA: "Conferência",
+  ENTREGA_IMPORTACAO: "Entregas de Importação",
 };
 
 export default async function OperacoesPage({
@@ -92,6 +94,9 @@ export default async function OperacoesPage({
       (quantidadePorOperacao.get(bipagem.operacao_id) ?? 0) + 1
     );
   }
+
+  const importadas = await contarEntregasImportadas(supabase, operacoes ?? []);
+  for (const [operacaoId, total] of importadas) quantidadePorOperacao.set(operacaoId, total);
 
   const colaboradorMap = new Map((colaboradores ?? []).map((c) => [c.id, c.nome]));
 

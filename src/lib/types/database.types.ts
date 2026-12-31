@@ -14,7 +14,8 @@ export type TipoEvento =
   | "ENTREGA"
   | "DEVOLUCAO_ORIGEM"
   | "RETORNO"
-  | "CONFERENCIA";
+  | "CONFERENCIA"
+  | "ENTREGA_IMPORTACAO";
 
 // Dados da encomenda exibidos na Entrega e no PDF (função encomendas_por_codigos)
 export interface EncomendaResumo {
@@ -384,6 +385,58 @@ export interface Database {
         Update: Partial<Database["public"]["Tables"]["encomendas"]["Insert"]>;
         Relationships: [];
       };
+      // Entregas de Importação: só consulta, sem vínculo com bipagens/encomendas
+      entregas_importadas: {
+        Row: {
+          id: string;
+          operacao_id: string;
+          galpao_id: string;
+          transportadora_id: string;
+          nome_arquivo: string;
+          importado_em: string;
+          romaneio: string | null;
+          data_romaneio: string | null;
+          motorista: string | null;
+          motorista_login: string | null;
+          placa: string | null;
+          remetente: string | null;
+          nr_entrega: string;
+          nome_pessoa: string | null;
+          telefone: string | null;
+          prazo_texto: string | null;
+          prazo_final: string | null;
+          situacao: string | null;
+          dias_ate_prazo: number | null;
+          cep: string | null;
+          endereco: string | null;
+          ponto_referencia: string | null;
+          bairro: string | null;
+          cidade_uf: string | null;
+          regiao: string | null;
+          nome_regiao: string | null;
+          nota_fiscal: string | null;
+          volumes: number | null;
+          vol_nr: number | null;
+          pedido: string | null;
+          chave: string;
+          busca_remessa: string;
+          busca_destinatario: string;
+          busca_motorista: string;
+          busca: string;
+        };
+        Insert: Omit<
+          Database["public"]["Tables"]["entregas_importadas"]["Row"],
+          | "id"
+          | "importado_em"
+          | "chave"
+          | "busca_remessa"
+          | "busca_destinatario"
+          | "busca_motorista"
+          | "busca"
+        >;
+        Update: never;
+        Relationships: [];
+      };
       configuracoes: {
         Row: {
           chave: string;
@@ -427,6 +480,14 @@ export interface Database {
       painel_entregas_pendentes: {
         Args: { p_hoje?: string };
         Returns: PainelPendenciaLinha[];
+      };
+      contar_entregas_importadas: {
+        Args: { p_operacao_ids: string[] };
+        Returns: { operacao_id: string; total: number }[];
+      };
+      motoristas_entregas_importadas: {
+        Args: Record<string, never>;
+        Returns: { nome: string }[];
       };
       pesquisar_bipagens: {
         Args: { p_termo: string };

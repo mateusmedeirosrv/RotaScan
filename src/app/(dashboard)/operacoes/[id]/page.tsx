@@ -8,6 +8,7 @@ import { ExcluirOperacaoButton } from "./excluir-button";
 import { BipagemConsole } from "./bipagem-console";
 import { ConflitosSection } from "./conflitos-section";
 import { ConferenciaConsole } from "./conferencia-console";
+import { EntregasImportacaoSection } from "./entregas-importacao-section";
 import { ExportarEntregasPdfButton } from "./exportar-entregas-pdf";
 
 const TIPO_EVENTO_LABEL: Record<string, string> = {
@@ -16,6 +17,7 @@ const TIPO_EVENTO_LABEL: Record<string, string> = {
   DEVOLUCAO_ORIGEM: "Devolução à Origem",
   RETORNO: "Retorno",
   CONFERENCIA: "Conferência",
+  ENTREGA_IMPORTACAO: "Entregas de Importação",
 };
 
 export default async function OperacaoDetalhePage({
@@ -50,6 +52,8 @@ export default async function OperacaoDetalhePage({
   // Conferência também não tem rota/motorista: usa a rota padrão "Recebimento"
   const ehConferencia = operacao.tipo_evento === "CONFERENCIA";
   const ehEntrega = operacao.tipo_evento === "ENTREGA";
+  // Só importa planilha para consulta: sem bipagem, rota ou motorista
+  const ehImportacao = operacao.tipo_evento === "ENTREGA_IMPORTACAO";
   const finalizada = operacao.status === "FINALIZADA";
 
   let dadosBipagem: {
@@ -60,7 +64,7 @@ export default async function OperacaoDetalhePage({
     transportadoras: { id: string; nome: string }[];
   } | null = null;
 
-  if (!finalizada) {
+  if (!finalizada && !ehImportacao) {
     const [
       { data: rotas },
       { data: motoristas },
@@ -176,6 +180,10 @@ export default async function OperacaoDetalhePage({
         </div>
       )}
 
+      {ehImportacao && (
+        <EntregasImportacaoSection operacaoId={operacao.id} finalizada={finalizada} />
+      )}
+
       {!finalizada && dadosBipagem && ehConferencia && (
         dadosBipagem.rotas[0] ? (
           <ConferenciaConsole
@@ -218,7 +226,7 @@ export default async function OperacaoDetalhePage({
         />
       )}
 
-      <ConflitosSection operacaoId={operacao.id} />
+      {!ehImportacao && <ConflitosSection operacaoId={operacao.id} />}
 
       {conferencia && (
         <div className="space-y-2">

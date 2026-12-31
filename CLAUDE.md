@@ -75,7 +75,7 @@ Uma Operação agrupa bipagens de **uma transportadora + um tipo de evento**. Ci
 
 ### Tipos de evento
 
-`RECEBIMENTO`, `ENTREGA`, `DEVOLUCAO_ORIGEM`, `RETORNO`, `CONFERENCIA` (v2.0). Rótulos pt-BR duplicados em vários mapas (`TIPO_EVENTO_LABEL` em páginas, filtros, `lib/charts/theme.ts`, SQL de `dashboard_bipagens_export`) — ao criar um tipo novo, atualizar todos.
+`RECEBIMENTO`, `ENTREGA`, `DEVOLUCAO_ORIGEM`, `RETORNO`, `CONFERENCIA` (v2.0), `ENTREGA_IMPORTACAO`. Rótulos pt-BR duplicados em vários mapas (`TIPO_EVENTO_LABEL` em páginas, filtros, `lib/charts/theme.ts`, SQL de `dashboard_bipagens_export`) — ao criar um tipo novo, atualizar todos.
 
 ### Encomendas e Conferência (v2.0)
 
@@ -85,6 +85,12 @@ Uma Operação agrupa bipagens de **uma transportadora + um tipo de evento**. Ci
 - Entrega mostra dados da encomenda via RPC `encomendas_por_codigos` (`src/lib/encomendas/consulta.ts`) e exporta PDF paisagem (`src/lib/pdf/entregas.ts`).
 - `ALTER TYPE ... ADD VALUE` fica em migration própria (027): o valor só pode ser usado após commit.
 - Server Actions aceitam até 10 MB (`next.config.ts`) por causa do import de encomendas.
+
+### Entregas de Importação
+
+- Operação `ENTREGA_IMPORTACAO`: importa planilhas (mesmo layout do Recebimento + "Motorista Login") para `entregas_importadas`, **só para consulta**. Não gera bipagens/encomendas, não valida contra Recebimento/Conferência/Entrega e não entra no Dashboard.
+- Vários arquivos por operação; reimportar a mesma linha (galpão + transportadora + `chave`) é ignorado.
+- Busca em `/pesquisa/importacao` (`src/lib/entregas-importadas/consulta.ts`): remessa, destinatário, motorista. `normalizarBusca` (TS) e `normalizar_busca` (SQL) precisam continuar equivalentes.
 
 ### Tela de bipagem (crítica de performance)
 
