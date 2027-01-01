@@ -1,4 +1,6 @@
-import Link from "next/link";
+import { formatarDataBr } from "@/lib/encomendas/consulta";
+import { StatusBadge } from "@/components/status-badge";
+import { PageHeader } from "@/components/page-header";
 import { redirect } from "next/navigation";
 import { requireAuth } from "@/lib/auth/guards";
 import { ManifestoUpload } from "./manifesto-upload";
@@ -127,26 +129,21 @@ export default async function OperacaoDetalhePage({
       : null;
 
   return (
-    <main className="space-y-6 p-6">
-      <Link
-        href="/operacoes"
-        className="text-sm text-muted-foreground hover:underline"
-      >
-        ← Voltar para Operações
-      </Link>
-
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-semibold">
-            {transportadora?.nome ?? "—"} · {TIPO_EVENTO_LABEL[operacao.tipo_evento]}
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            {operacao.data} ·{" "}
-            {finalizada ? "Finalizada" : "Em andamento"}
-            {!operacao.ativa && " · Inativa"}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
+    <main className="space-y-6 p-4 sm:p-6 lg:p-8">
+      <PageHeader
+        voltar={{ href: "/operacoes", label: "Operações" }}
+        title={<>{transportadora?.nome ?? "—"} · {TIPO_EVENTO_LABEL[operacao.tipo_evento]}</>}
+        description={
+          <span className="flex flex-wrap items-center gap-2">
+            {formatarDataBr(operacao.data)}
+            <StatusBadge tom={finalizada ? "neutro" : "andamento"}>
+              {finalizada ? "Finalizada" : "Em andamento"}
+            </StatusBadge>
+            {!operacao.ativa && <StatusBadge tom="neutro">Inativa</StatusBadge>}
+          </span>
+        }
+        action={
+          <>
           {colaborador.papel === "admin" && (
             <InativarOperacaoButton operacaoId={operacao.id} ativa={operacao.ativa} />
           )}
@@ -159,8 +156,9 @@ export default async function OperacaoDetalhePage({
               semManifesto={ehRecebimento && !manifesto}
             />
           )}
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {ehRecebimento && (
         <div className="space-y-2">
@@ -195,7 +193,7 @@ export default async function OperacaoDetalhePage({
             sons={dadosBipagem.sons}
           />
         ) : (
-          <div className="rounded-lg border p-4 text-sm text-muted-foreground">
+          <div className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">
             Rota padrão &quot;Recebimento&quot; não encontrada neste galpão.
           </div>
         )

@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import { requireAdmin } from "@/lib/auth/guards";
 import { AuditoriaTable } from "./auditoria-table";
 
@@ -18,9 +19,8 @@ export default async function AuditoriaPage() {
   );
 
   return (
-    <main className="space-y-4 p-6">
-      <h1 className="text-xl font-semibold">Auditoria</h1>
-      <p className="text-sm text-muted-foreground">Últimos 200 registros.</p>
+    <main className="space-y-4 p-4 sm:p-6 lg:p-8">
+      <PageHeader title="Auditoria" description="Últimos 200 registros" />
       <AuditoriaTable linhas={linhas ?? []} nomesPorUsuarioId={nomesPorUsuarioId} />
     </main>
   );

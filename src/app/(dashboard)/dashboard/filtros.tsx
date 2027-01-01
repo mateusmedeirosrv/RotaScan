@@ -1,5 +1,6 @@
 "use client";
 
+import { FiltrosRecolhiveis } from "@/components/filtros-recolhiveis";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -116,7 +117,7 @@ export function DashboardFiltros({
     filtros.motoristas.length > 0;
 
   return (
-    <div className="rounded-lg border p-4 space-y-4">
+    <div className="rounded-xl border bg-card p-4 space-y-4">
       <div className="flex flex-wrap items-end gap-4">
         <div className="space-y-1">
           <Label htmlFor="data_inicio">De</Label>
@@ -125,7 +126,7 @@ export function DashboardFiltros({
             type="date"
             value={filtros.data_inicio}
             onChange={(e) => setFiltro("data_inicio", e.target.value)}
-            className="w-36"
+            className="w-40"
           />
         </div>
         <div className="space-y-1">
@@ -135,11 +136,16 @@ export function DashboardFiltros({
             type="date"
             value={filtros.data_fim}
             onChange={(e) => setFiltro("data_fim", e.target.value)}
-            className="w-36"
+            className="w-40"
           />
         </div>
       </div>
 
+      <FiltrosRecolhiveis rotulo="Mais filtros" ativos={
+          filtros.galpoes.length + filtros.transportadoras.length + filtros.tipos.length +
+          filtros.operacoes.length + filtros.rotas.length + filtros.colaboradores.length +
+          filtros.motoristas.length
+        }>
       <div className="flex flex-wrap gap-x-8 gap-y-4">
         {galpoes && (
           <GrupoChecklist
@@ -189,6 +195,7 @@ export function DashboardFiltros({
           scrollavel
         />
       </div>
+      </FiltrosRecolhiveis>
 
       <div className="flex items-center gap-2">
         <Button type="button" onClick={aplicar}>
@@ -229,22 +236,22 @@ function GrupoChecklist({
     <div className="space-y-1.5 min-w-36">
       <p className="text-sm font-medium">{label}</p>
       <div className={scrollavel ? "max-h-48 overflow-y-auto space-y-1.5 pr-1" : "space-y-1.5"}>
-        <label className="flex items-center gap-2 text-sm cursor-pointer select-none">
+        <label className="flex min-h-10 md:min-h-0 items-center gap-2 text-sm cursor-pointer select-none">
           <input
             type="checkbox"
             checked={isTodos}
             onChange={() => !isTodos && onChange([])}
-            className="h-4 w-4 accent-primary"
+            className="size-5 shrink-0 accent-primary md:size-4"
           />
           Todos
         </label>
         {opcoes.map((opcao) => (
-          <label key={opcao.id} className="flex items-center gap-2 text-sm cursor-pointer select-none">
+          <label key={opcao.id} className="flex min-h-10 md:min-h-0 items-center gap-2 text-sm cursor-pointer select-none">
             <input
               type="checkbox"
               checked={selecionados.includes(opcao.id)}
               onChange={() => toggle(opcao.id)}
-              className="h-4 w-4 accent-primary"
+              className="size-5 shrink-0 accent-primary md:size-4"
             />
             {opcao.nome}
           </label>

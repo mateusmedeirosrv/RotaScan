@@ -1,3 +1,4 @@
+import { StatusBadge } from "@/components/status-badge";
 import { requireAdmin } from "@/lib/auth/guards";
 import { Button } from "@/components/ui/button";
 import {
@@ -28,7 +29,7 @@ export default async function ColaboradoresPage() {
   const galpoesPorId = new Map((galpoes ?? []).map((g) => [g.id, g]));
 
   return (
-    <main className="space-y-4 p-6">
+    <main className="space-y-4 p-4 sm:p-6 lg:p-8">
       <PageHeader
         title="Colaboradores"
         action={
@@ -47,7 +48,7 @@ export default async function ColaboradoresPage() {
         </p>
       )}
 
-      <Table>
+      <Table stack>
         <TableHeader>
           <TableRow>
             <TableHead>Nome</TableHead>
@@ -62,14 +63,14 @@ export default async function ColaboradoresPage() {
           {colaboradores?.length ? (
             colaboradores.map((colaborador) => (
               <TableRow key={colaborador.id}>
-                <TableCell>{colaborador.nome}</TableCell>
-                <TableCell>{colaborador.email}</TableCell>
-                <TableCell>
+                <TableCell data-titulo>{colaborador.nome}</TableCell>
+                <TableCell data-label="E-mail">{colaborador.email}</TableCell>
+                <TableCell data-label="Galpão">
                   {galpoesPorId.get(colaborador.galpao_id)?.nome ?? "—"}
                 </TableCell>
-                <TableCell>{PAPEL_LABEL[colaborador.papel]}</TableCell>
-                <TableCell>{colaborador.ativo ? "Ativo" : "Inativo"}</TableCell>
-                <TableCell>
+                <TableCell data-label="Papel">{PAPEL_LABEL[colaborador.papel]}</TableCell>
+                <TableCell data-label="Status"><StatusBadge tom={colaborador.ativo ? "ativo" : "neutro"}>{colaborador.ativo ? "Ativo" : "Inativo"}</StatusBadge></TableCell>
+                <TableCell data-acoes>
                   <ColaboradorFormDialog
                     colaborador={colaborador}
                     galpoes={galpoes ?? []}

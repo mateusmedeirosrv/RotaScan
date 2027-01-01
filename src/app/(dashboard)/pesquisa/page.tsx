@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
 import { requireAuth } from "@/lib/auth/guards";
 import { cn } from "@/lib/utils";
@@ -99,11 +100,13 @@ export default async function PesquisaPage({
   }
 
   return (
-    <main className="space-y-4 p-6">
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="text-xl font-semibold">Pesquisa</h1>
+    <main className="space-y-4 p-4 sm:p-6 lg:p-8">
+      <PageHeader
+        title="Pesquisa"
+        action={
         <ExportarPesquisaButton filtros={filtros} disabled={total + totalImportadas === 0} />
-      </div>
+        }
+      />
 
       <PesquisaAbas ativa="bipagens" />
 
@@ -186,7 +189,7 @@ export default async function PesquisaPage({
       ))}
 
       {tipos.bipagens && <div className="overflow-x-auto">
-        <Table>
+        <Table stack>
           <TableHeader>
             <TableRow>
               <TableHead>Data/Hora</TableHead>
@@ -214,42 +217,42 @@ export default async function PesquisaPage({
                 const encomenda = encomendas.get(`${b.transportadora_id}|${b.codigo}`);
                 return (
                   <TableRow key={b.id}>
-                    <TableCell className="whitespace-nowrap">
+                    <TableCell data-titulo className="whitespace-nowrap">
                       {new Date(b.bipado_em).toLocaleString("pt-BR", {
                         timeZone: "America/Sao_Paulo",
                       })}
                     </TableCell>
-                    <TableCell className="font-mono">
+                    <TableCell data-label="Código" className="font-mono">
                       {b.codigo}
                       {b.duplicado && (
-                        <span className="ml-2 text-xs text-yellow-600">duplicado</span>
+                        <span className="ml-2 text-xs text-yellow-800">duplicado</span>
                       )}
                       {b.override_aplicado && (
-                        <span className="ml-2 text-xs text-orange-600">override</span>
+                        <span className="ml-2 text-xs text-brand-deep">override</span>
                       )}
                     </TableCell>
-                    <TableCell>{TIPO_EVENTO_LABEL[b.tipo_evento] ?? b.tipo_evento}</TableCell>
-                    <TableCell>{transportadoras.get(b.transportadora_id) ?? "—"}</TableCell>
-                    <TableCell>{rotas.get(b.rota_id) ?? "—"}</TableCell>
-                    <TableCell>
+                    <TableCell data-label="Tipo">{TIPO_EVENTO_LABEL[b.tipo_evento] ?? b.tipo_evento}</TableCell>
+                    <TableCell data-label="Transportadora">{transportadoras.get(b.transportadora_id) ?? "—"}</TableCell>
+                    <TableCell data-label="Rota">{rotas.get(b.rota_id) ?? "—"}</TableCell>
+                    <TableCell data-label="Motorista">
                       {b.motorista_id ? motoristas.get(b.motorista_id) ?? "—" : "—"}
                     </TableCell>
-                    <TableCell>{colaboradores.get(b.colaborador_id) ?? "—"}</TableCell>
-                    <TableCell className="font-mono">{encomenda?.nr_entrega ?? ""}</TableCell>
-                    <TableCell>{encomenda?.nota_fiscal ?? ""}</TableCell>
-                    <TableCell className="max-w-48 truncate" title={encomenda?.nome_pessoa ?? undefined}>
+                    <TableCell data-label="Colaborador">{colaboradores.get(b.colaborador_id) ?? "—"}</TableCell>
+                    <TableCell data-label="Nr. Entrega" className="font-mono">{encomenda?.nr_entrega ?? ""}</TableCell>
+                    <TableCell data-label="Nota Fiscal">{encomenda?.nota_fiscal ?? ""}</TableCell>
+                    <TableCell data-label="Destinatário" className="max-w-48 truncate" title={encomenda?.nome_pessoa ?? undefined}>
                       {encomenda?.nome_pessoa ?? ""}
                     </TableCell>
-                    <TableCell className="max-w-56 truncate" title={encomenda?.endereco ?? undefined}>
+                    <TableCell data-label="Endereço" className="max-w-56 truncate" title={encomenda?.endereco ?? undefined}>
                       {encomenda?.endereco ?? ""}
                     </TableCell>
-                    <TableCell>{encomenda?.bairro ?? ""}</TableCell>
-                    <TableCell className="whitespace-nowrap">{formatarPrazo(encomenda)}</TableCell>
-                    <TableCell>{formatarVolume(encomenda)}</TableCell>
-                    <TableCell className="max-w-48 truncate text-muted-foreground">
+                    <TableCell data-label="Bairro">{encomenda?.bairro ?? ""}</TableCell>
+                    <TableCell data-label="Prazo" className="whitespace-nowrap">{formatarPrazo(encomenda)}</TableCell>
+                    <TableCell data-label="Vol.">{formatarVolume(encomenda)}</TableCell>
+                    <TableCell data-label="Motivo" className="max-w-48 truncate text-muted-foreground">
                       {b.motivo ?? ""}
                     </TableCell>
-                    <TableCell>
+                    <TableCell data-label="Operação">
                       <Link
                         href={`/operacoes/${b.operacao_id}`}
                         className="whitespace-nowrap hover:underline"
@@ -260,7 +263,7 @@ export default async function PesquisaPage({
                             "ml-2 text-xs",
                             operacao?.status === "FINALIZADA"
                               ? "text-muted-foreground"
-                              : "text-green-600"
+                              : "text-green-700"
                           )}
                         >
                           {operacao?.status === "FINALIZADA" ? "finalizada" : "em andamento"}

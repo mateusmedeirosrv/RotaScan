@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import { requireAdminOrGerente } from "@/lib/auth/guards";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DashboardFiltros } from "./filtros";
@@ -126,9 +127,10 @@ export default async function DashboardPage({
     dados.recebimento_total > 0 ? (diferencaAbs / dados.recebimento_total) * 100 : null;
 
   return (
-    <main className="space-y-6 p-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold">Dashboard</h1>
+    <main className="space-y-6 p-4 sm:p-6 lg:p-8">
+      <PageHeader
+        title="Dashboard"
+        action={
         <ExportarExcelButton
           dataInicio={dataInicio}
           dataFim={dataFim}
@@ -140,7 +142,8 @@ export default async function DashboardPage({
           colaboradorIds={colaboradorIds}
           motoristaIds={motoristaIds}
         />
-      </div>
+        }
+      />
 
       <DashboardFiltros
         dataInicio={dataInicio}
@@ -160,26 +163,26 @@ export default async function DashboardPage({
         motoristasSelecionados={motoristaIds}
       />
 
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4 md:grid-cols-3">
         {!soImportacao && (<>
         <Card>
           <CardHeader>
             <CardTitle className="text-sm text-muted-foreground">Total bipado</CardTitle>
           </CardHeader>
-          <CardContent className="text-2xl font-semibold">{dados.total}</CardContent>
+          <CardContent className="text-3xl font-bold tracking-tight tabular-nums">{dados.total}</CardContent>
         </Card>
         <Card>
           <CardHeader>
             <CardTitle className="text-sm text-muted-foreground">Recebimento</CardTitle>
           </CardHeader>
-          <CardContent className="text-2xl font-semibold">{dados.recebimento_total}</CardContent>
+          <CardContent className="text-3xl font-bold tracking-tight tabular-nums">{dados.recebimento_total}</CardContent>
         </Card>
         <Card>
           <CardHeader>
             <CardTitle className="text-sm text-muted-foreground">Entrega (líquida)</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-semibold">{dados.entrega_liquida_total}</div>
+            <div className="text-3xl font-bold tracking-tight tabular-nums">{dados.entrega_liquida_total}</div>
             <p className="text-xs text-muted-foreground">
               {dados.entrega_total} bipadas − {dados.retorno_total} retornos
             </p>
@@ -189,7 +192,7 @@ export default async function DashboardPage({
           <CardHeader>
             <CardTitle className="text-sm text-muted-foreground">Retornos</CardTitle>
           </CardHeader>
-          <CardContent className="text-2xl font-semibold text-red-600">
+          <CardContent className="text-3xl font-bold tracking-tight tabular-nums text-red-600">
             {dados.retorno_total > 0 ? "−" : ""}
             {dados.retorno_total}
           </CardContent>
@@ -198,7 +201,7 @@ export default async function DashboardPage({
           <CardHeader>
             <CardTitle className="text-sm text-muted-foreground">Entregas duplicadas</CardTitle>
           </CardHeader>
-          <CardContent className="text-2xl font-semibold">{dados.entrega_duplicados_total}</CardContent>
+          <CardContent className="text-3xl font-bold tracking-tight tabular-nums">{dados.entrega_duplicados_total}</CardContent>
         </Card>
         <Card>
           <CardHeader>
@@ -206,7 +209,7 @@ export default async function DashboardPage({
               Diferença Receb. × Entrega líquida
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-2xl font-semibold">
+          <CardContent className="text-3xl font-bold tracking-tight tabular-nums">
             {diferencaAbs > 0 ? "+" : ""}
             {diferencaAbs}
             {diferencaPct !== null && (
@@ -221,7 +224,7 @@ export default async function DashboardPage({
           <CardHeader>
             <CardTitle className="text-sm text-muted-foreground">Overrides aplicados</CardTitle>
           </CardHeader>
-          <CardContent className="text-2xl font-semibold">{dados.overrides_aplicados}</CardContent>
+          <CardContent className="text-3xl font-bold tracking-tight tabular-nums">{dados.overrides_aplicados}</CardContent>
         </Card>
         </>)}
         {comImportacao && (
@@ -229,7 +232,7 @@ export default async function DashboardPage({
             <CardHeader>
               <CardTitle className="text-sm text-muted-foreground">Entregas de Importação</CardTitle>
             </CardHeader>
-            <CardContent className="text-2xl font-semibold">{importacao?.total ?? "—"}</CardContent>
+            <CardContent className="text-3xl font-bold tracking-tight tabular-nums">{importacao?.total ?? "—"}</CardContent>
           </Card>
         )}
       </div>

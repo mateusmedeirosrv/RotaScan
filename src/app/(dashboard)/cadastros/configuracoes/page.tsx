@@ -14,7 +14,7 @@ export default async function ConfiguracoesPage() {
   );
 
   return (
-    <main className="space-y-6 p-6">
+    <main className="space-y-6 p-4 sm:p-6 lg:p-8">
       <PageHeader title="Configurações" />
 
       <div className="flex flex-wrap items-start gap-6">

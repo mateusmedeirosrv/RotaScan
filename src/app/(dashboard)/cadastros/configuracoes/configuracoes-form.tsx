@@ -82,7 +82,7 @@ export function ConfiguracoesForm({ valores }: { valores: Record<string, string>
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="max-w-md space-y-4 rounded-lg border p-4">
+    <form onSubmit={handleSubmit(onSubmit)} className="max-w-md space-y-4 rounded-xl border bg-card p-4">
       <div className="space-y-1">
         <Label htmlFor="bipagem_entrega_sem_recebimento">
           Entrega sem recebimento prévio

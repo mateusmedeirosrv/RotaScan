@@ -57,6 +57,20 @@ const FLASH_CLASSE: Record<"confirmado" | "duplicado" | "erro", string> = {
   erro: "bg-red-500/25",
 };
 
+// Botões de rota/motorista: alvo de toque de 44px no celular
+function chipClasse(ativo: boolean) {
+  return cn(
+    "min-h-11 shrink-0 rounded-lg border px-4 text-sm whitespace-nowrap transition-colors md:min-h-9 md:px-3",
+    ativo
+      ? "border-brand-ink bg-brand-ink font-semibold text-white"
+      : "border-input bg-card text-foreground hover:border-brand"
+  );
+}
+
+// No celular os botões rolam na horizontal, para o campo de bipagem não sair da tela
+const FAIXA_CHIPS =
+  "-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0";
+
 // Envio automático de códigos sem tamanho fixo: o scanner digita em rajada
 // (poucos ms entre caracteres); uma pausa após a rajada indica fim da leitura.
 const INTERVALO_MAX_SCANNER_MS = 60;
@@ -405,7 +419,9 @@ export function BipagemConsole({
         !motivoDialogAberto &&
         !exclusaoAberta &&
         document.activeElement !== inputRef.current &&
-        document.activeElement !== motivoDialogInputRef.current
+        document.activeElement !== motivoDialogInputRef.current &&
+        // menu do celular aberto: não rouba o foco
+        !document.querySelector('[role="dialog"]')
       ) {
         inputRef.current?.focus();
       }
@@ -738,14 +754,14 @@ export function BipagemConsole({
 
   if (rotas.length === 0) {
     return (
-      <div className="rounded-lg border p-4 text-sm text-muted-foreground">
+      <div className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">
         Nenhuma rota cadastrada neste galpão. Cadastre uma rota antes de bipar.
       </div>
     );
   }
 
   return (
-    <div className="relative space-y-4 rounded-lg border p-4">
+    <div className="relative space-y-4 rounded-xl border bg-card p-4">
       {flash && (
         <div className={cn("pointer-events-none fixed inset-0 z-40 transition-opacity", FLASH_CLASSE[flash])} />
       )}
@@ -761,7 +777,7 @@ export function BipagemConsole({
       </div>
 
       {seletorRotaVisivel && (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className={FAIXA_CHIPS}>
           {rotas.map((rota) => (
             <button
               key={rota.id}
@@ -770,22 +786,20 @@ export function BipagemConsole({
                 setRotaAtivaId(rota.id);
                 focarInput();
               }}
-              className={cn(
-                "rounded-md border px-3 py-1.5 text-sm",
-                rota.id === rotaAtivaId ? "border-foreground bg-foreground text-background" : "text-muted-foreground"
-              )}
+              aria-pressed={rota.id === rotaAtivaId}
+className={chipClasse(rota.id === rotaAtivaId)}
             >
               {rota.nome} · {(contagens?.[rota.id] ?? 0) + (pendentesPorRota[rota.id] ?? 0)}
             </button>
           ))}
-          <span className="text-xs text-muted-foreground">(F2 para trocar de rota)</span>
+          <span className="hidden text-xs text-muted-foreground md:inline">(F2 para trocar de rota)</span>
         </div>
       )}
 
       {motoristaObrigatorio && (
         <div className="space-y-1">
-          <Label>Motorista (rota: {rotas.find((r) => r.id === rotaAtivaId)?.nome ?? "—"})</Label>
-          <div className="flex flex-wrap items-center gap-2">
+          <Label>Motorista da rota {rotas.find((r) => r.id === rotaAtivaId)?.nome ?? "—"}</Label>
+          <div className={FAIXA_CHIPS}>
             {motoristas.map((motorista) => (
               <button
                 key={motorista.id}
@@ -794,12 +808,8 @@ export function BipagemConsole({
                   setMotoristasPorRota((m) => ({ ...m, [rotaAtivaId]: motorista.id }));
                   focarInput();
                 }}
-                className={cn(
-                  "rounded-md border px-3 py-1.5 text-sm",
-                  motorista.id === motoristaAtivoId
-                    ? "border-foreground bg-foreground text-background"
-                    : "text-muted-foreground"
-                )}
+                aria-pressed={motorista.id === motoristaAtivoId}
+className={chipClasse(motorista.id === motoristaAtivoId)}
               >
                 {motorista.nome}
               </button>
@@ -818,10 +828,8 @@ export function BipagemConsole({
                 setModoDuplicadoPorRota((m) => ({ ...m, [rotaAtivaId]: false }));
                 focarInput();
               }}
-              className={cn(
-                "rounded-md border px-3 py-1.5 text-sm",
-                !duplicadoAtivo ? "border-foreground bg-foreground text-background" : "text-muted-foreground"
-              )}
+              aria-pressed={!duplicadoAtivo}
+className={chipClasse(!duplicadoAtivo)}
             >
               Único
             </button>
@@ -831,10 +839,8 @@ export function BipagemConsole({
                 setModoDuplicadoPorRota((m) => ({ ...m, [rotaAtivaId]: true }));
                 focarInput();
               }}
-              className={cn(
-                "rounded-md border px-3 py-1.5 text-sm",
-                duplicadoAtivo ? "border-foreground bg-foreground text-background" : "text-muted-foreground"
-              )}
+              aria-pressed={duplicadoAtivo}
+className={chipClasse(duplicadoAtivo)}
             >
               Adicionar Sem Conferência
             </button>
@@ -857,11 +863,11 @@ export function BipagemConsole({
           onKeyDown={handleKeyDown}
           placeholder="Bipe o código aqui"
           autoComplete="off"
-          className="h-14 w-full rounded-lg border border-input bg-transparent px-3 text-lg outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="h-16 w-full rounded-xl border-2 border-brand-ink bg-card px-4 font-mono text-xl outline-none placeholder:font-sans placeholder:text-muted-foreground focus-visible:border-brand focus-visible:ring-4 focus-visible:ring-brand/25"
         />
       </form>
 
-      <div className="flex gap-6 text-sm">
+      <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm [&_strong]:text-base [&_strong]:tabular-nums">
         <span>Confirmados: <strong>{totalConfirmadoOperacao}</strong></span>
         {seletorDuplicadoVisivel && (
           <span>Entregas duplicadas: <strong>{duplicadosConfirmados}</strong></span>
@@ -876,10 +882,10 @@ export function BipagemConsole({
       {exibirEncomenda && ultimoBipado && (
         <div className="rounded-lg border bg-muted/40 p-3">
           <div className="mb-2 flex items-center justify-between gap-2">
-            <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <span className="text-xs font-medium text-muted-foreground">
               Última encomenda bipada
             </span>
-            <span className="font-mono text-xs">{ultimoBipado.codigo}</span>
+            <span className="min-w-0 font-mono text-xs break-all">{ultimoBipado.codigo}</span>
           </div>
           {encomendaUltimo ? (
             <dl className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-sm sm:grid-cols-4">
@@ -948,7 +954,7 @@ export function BipagemConsole({
         {ultimosCombinados.map((evento) => (
           <li key={evento.id} className="flex items-center justify-between gap-4 py-1.5">
             <span className="min-w-0">
-              <span className="block font-mono">{evento.codigo}</span>
+              <span className="block font-mono break-all">{evento.codigo}</span>
               {exibirEncomenda && encomendasPorCodigo?.[evento.codigo] && (
                 <span className="block truncate text-xs text-muted-foreground">
                   {[
@@ -974,9 +980,9 @@ export function BipagemConsole({
               <span
                 className={cn(
                   "shrink-0 text-xs",
-                  evento.status === "confirmado" && "text-green-600",
+                  evento.status === "confirmado" && "text-green-700",
                   evento.status === "pendente" && "text-blue-600",
-                  evento.status === "duplicado" && "text-yellow-600",
+                  evento.status === "duplicado" && "text-yellow-800",
                   evento.status === "erro" && "text-red-600"
                 )}
               >
@@ -989,7 +995,7 @@ export function BipagemConsole({
 
       {seletorRotaVisivel && overlayRotaAberto && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div className="w-72 rounded-lg border bg-popover p-2 text-popover-foreground">
+          <div className="max-h-[80dvh] w-72 overflow-y-auto rounded-xl border bg-popover p-2 text-popover-foreground">
             {rotas.map((rota, i) => (
               <button
                 key={rota.id}
@@ -1000,8 +1006,8 @@ export function BipagemConsole({
                   focarInput();
                 }}
                 className={cn(
-                  "flex w-full items-center justify-between rounded px-2 py-1.5 text-left text-sm",
-                  i === overlayIndice && "bg-foreground text-background"
+                  "flex min-h-11 w-full items-center justify-between rounded-lg px-3 text-left text-sm md:min-h-9",
+                  i === overlayIndice && "bg-brand-ink text-white"
                 )}
               >
                 <span>{rota.nome}</span>

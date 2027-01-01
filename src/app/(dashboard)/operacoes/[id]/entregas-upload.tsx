@@ -84,7 +84,7 @@ export function EntregasUpload({ operacaoId }: { operacaoId: string }) {
   }
 
   return (
-    <div className="space-y-3 rounded-lg border p-4">
+    <div className="space-y-3 rounded-xl border bg-card p-4">
       <p className="text-sm font-medium">Importar entregas (.xlsx)</p>
 
       <input

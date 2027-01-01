@@ -21,7 +21,7 @@ export function EntregasImportadasTabela({
 }) {
   return (
     <div className="overflow-x-auto">
-      <Table>
+      <Table stack>
         <TableHeader>
           <TableRow>
             <TableHead>Remessa</TableHead>
@@ -45,29 +45,29 @@ export function EntregasImportadasTabela({
           {entregas.length ? (
             entregas.map((e) => (
               <TableRow key={e.id}>
-                <TableCell className="font-mono">{e.nr_entrega}</TableCell>
-                <TableCell className="max-w-64 truncate" title={e.nome_pessoa ?? undefined}>
+                <TableCell data-titulo className="font-mono">{e.nr_entrega}</TableCell>
+                <TableCell data-label="Destinatário" className="max-w-64 truncate" title={e.nome_pessoa ?? undefined}>
                   {e.nome_pessoa ?? ""}
                 </TableCell>
-                <TableCell>{e.motorista ?? ""}</TableCell>
-                <TableCell className="max-w-56 truncate" title={e.motorista_login ?? undefined}>
+                <TableCell data-label="Motorista">{e.motorista ?? ""}</TableCell>
+                <TableCell data-label="Motorista (login)" className="max-w-56 truncate" title={e.motorista_login ?? undefined}>
                   {e.motorista_login ?? ""}
                 </TableCell>
-                <TableCell className="whitespace-nowrap">{formatarDataBr(e.data_romaneio)}</TableCell>
-                <TableCell>{e.romaneio ?? ""}</TableCell>
-                <TableCell>{e.placa ?? ""}</TableCell>
-                <TableCell className="max-w-64 truncate" title={e.endereco ?? undefined}>
+                <TableCell data-label="Data" className="whitespace-nowrap">{formatarDataBr(e.data_romaneio)}</TableCell>
+                <TableCell data-label="Romaneio">{e.romaneio ?? ""}</TableCell>
+                <TableCell data-label="Placa">{e.placa ?? ""}</TableCell>
+                <TableCell data-label="Endereço" className="max-w-64 truncate" title={e.endereco ?? undefined}>
                   {e.endereco ?? ""}
                 </TableCell>
-                <TableCell>{e.bairro ?? ""}</TableCell>
-                <TableCell className="max-w-48 truncate" title={e.remetente ?? undefined}>
+                <TableCell data-label="Bairro">{e.bairro ?? ""}</TableCell>
+                <TableCell data-label="Remetente" className="max-w-48 truncate" title={e.remetente ?? undefined}>
                   {e.remetente ?? ""}
                 </TableCell>
-                <TableCell>{e.nota_fiscal ?? ""}</TableCell>
-                <TableCell>{e.pedido ?? ""}</TableCell>
-                <TableCell className="whitespace-nowrap">{formatarPrazo(e)}</TableCell>
-                <TableCell>{formatarVolume(e)}</TableCell>
-                <TableCell className="whitespace-nowrap">
+                <TableCell data-label="Nota Fiscal">{e.nota_fiscal ?? ""}</TableCell>
+                <TableCell data-label="Pedido">{e.pedido ?? ""}</TableCell>
+                <TableCell data-label="Prazo" className="whitespace-nowrap">{formatarPrazo(e)}</TableCell>
+                <TableCell data-label="Vol.">{formatarVolume(e)}</TableCell>
+                <TableCell data-label="Arquivo" className="whitespace-nowrap">
                   {linkOperacao ? (
                     <Link href={`/operacoes/${e.operacao_id}`} className="hover:underline">
                       {e.nome_arquivo}

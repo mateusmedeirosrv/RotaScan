@@ -515,7 +515,7 @@ export function ConferenciaConsole({
   }
 
   return (
-    <div className="relative space-y-4 rounded-lg border p-4">
+    <div className="relative space-y-4 rounded-xl border bg-card p-4">
       {flash && (
         <div className={cn("pointer-events-none fixed inset-0 z-40 transition-opacity", FLASH_CLASSE[flash])} />
       )}
@@ -609,7 +609,7 @@ export function ConferenciaConsole({
           </p>
           {(resultados?.length ?? 0) > 0 && (
             <div className="max-h-80 overflow-auto rounded-md border">
-              <Table>
+              <Table bare>
                 <TableHeader>
                   <TableRow>
                     <TableHead>Nr. Entrega</TableHead>
@@ -653,9 +653,9 @@ export function ConferenciaConsole({
 
       {selecionada && (
         <div className="space-y-4 rounded-lg border-2 border-primary/60 p-4">
-          <div className="flex items-start justify-between gap-4">
+          <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <p className="text-xs font-medium text-muted-foreground">
                 Encomenda selecionada
               </p>
               <p className="text-lg font-semibold">
@@ -697,7 +697,7 @@ export function ConferenciaConsole({
               onChange={handleScanChange}
               placeholder="Bipe o código aqui"
               autoComplete="off"
-              className="h-14 w-full rounded-lg border border-input bg-transparent px-3 text-lg outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="h-16 w-full rounded-xl border-2 border-brand-ink bg-card px-4 font-mono text-xl outline-none placeholder:font-sans placeholder:text-muted-foreground focus-visible:border-brand focus-visible:ring-4 focus-visible:ring-brand/25"
             />
           </form>
 
@@ -713,7 +713,7 @@ export function ConferenciaConsole({
                   <li key={item.id} className="flex items-center justify-between gap-4 py-1.5">
                     <span className="break-all font-mono">{item.codigo}</span>
                     <span className="flex shrink-0 items-center gap-3">
-                      <span className={cn("text-xs", item.pendente ? "text-blue-600" : "text-green-600")}>
+                      <span className={cn("text-xs", item.pendente ? "text-blue-600" : "text-green-700")}>
                         {item.pendente ? "pendente de sincronização" : "vinculado"}
                       </span>
                       <Button

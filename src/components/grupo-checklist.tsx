@@ -53,15 +53,15 @@ export function GrupoChecklist({
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
           placeholder="Filtrar..."
-          className="h-7 w-full rounded-md border border-input bg-transparent px-2 text-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring"
+          className="h-10 w-full rounded-md border border-input bg-transparent px-2 text-base md:h-8 md:text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring"
         />
       )}
-      <label className="flex cursor-pointer select-none items-center gap-2 text-sm">
+      <label className="flex min-h-10 md:min-h-0 cursor-pointer select-none items-center gap-2 text-sm">
         <input
           type="checkbox"
           checked={isTodos}
           onChange={() => !isTodos && onChange([])}
-          className="h-4 w-4 accent-primary"
+          className="size-5 shrink-0 accent-primary md:size-4"
         />
         Todos
       </label>
@@ -69,13 +69,13 @@ export function GrupoChecklist({
         {visiveis.map((opcao) => (
           <label
             key={opcao.id}
-            className="flex cursor-pointer select-none items-center gap-2 text-sm"
+            className="flex min-h-10 md:min-h-0 cursor-pointer select-none items-center gap-2 text-sm"
           >
             <input
               type="checkbox"
               checked={selecionados.includes(opcao.id)}
               onChange={() => toggle(opcao.id)}
-              className="h-4 w-4 accent-primary"
+              className="size-5 shrink-0 accent-primary md:size-4"
             />
             {opcao.nome}
           </label>

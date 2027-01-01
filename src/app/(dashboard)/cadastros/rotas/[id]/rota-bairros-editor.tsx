@@ -88,7 +88,7 @@ export function RotaBairrosEditor({
         </div>
       )}
       {bairrosOrdenados.length ? (
-        <ul className="divide-y rounded-lg border">
+        <ul className="divide-y rounded-xl border bg-card">
           {bairrosOrdenados.map((item, index) => (
             <li
               key={item.bairroId}

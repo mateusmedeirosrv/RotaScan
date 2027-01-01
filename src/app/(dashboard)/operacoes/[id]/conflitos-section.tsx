@@ -60,7 +60,7 @@ export function ConflitosSection({ operacaoId }: { operacaoId: string }) {
   return (
     <div className="space-y-2">
       <h2 className="text-sm font-medium">Conflitos de sincronização</h2>
-      <ul className="divide-y rounded-lg border text-sm">
+      <ul className="divide-y rounded-xl border bg-card text-sm">
         {conflitos.map((item) => (
           <li key={item.id} className="flex items-center justify-between gap-4 p-3">
             <div>

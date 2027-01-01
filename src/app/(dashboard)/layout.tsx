@@ -30,7 +30,9 @@ export default async function DashboardLayout({
           papel={colaborador?.papel ?? null}
           nome={colaborador?.nome ?? null}
         />
-        {children}
+        <div className="w-full min-w-0 flex-1 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0 lg:pl-60">
+          {children}
+        </div>
         <Toaster />
       </OfflineSyncProvider>
     </QueryProvider>

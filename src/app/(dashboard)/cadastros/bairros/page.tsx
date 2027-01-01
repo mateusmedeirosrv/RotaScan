@@ -1,3 +1,4 @@
+import { StatusBadge } from "@/components/status-badge";
 import { requireAdmin } from "@/lib/auth/guards";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,7 +23,7 @@ export default async function BairrosPage() {
   const cidadesPorId = new Map((cidades ?? []).map((c) => [c.id, c]));
 
   return (
-    <main className="space-y-4 p-6">
+    <main className="space-y-4 p-4 sm:p-6 lg:p-8">
       <PageHeader
         title="Bairros"
         action={
@@ -39,7 +40,7 @@ export default async function BairrosPage() {
         </p>
       )}
 
-      <Table>
+      <Table stack>
         <TableHeader>
           <TableRow>
             <TableHead>Nome</TableHead>
@@ -54,12 +55,12 @@ export default async function BairrosPage() {
               const cidade = cidadesPorId.get(bairro.cidade_id);
               return (
                 <TableRow key={bairro.id}>
-                  <TableCell>{bairro.nome}</TableCell>
-                  <TableCell>
+                  <TableCell data-titulo>{bairro.nome}</TableCell>
+                  <TableCell data-label="Cidade">
                     {cidade ? `${cidade.nome} - ${cidade.uf}` : "—"}
                   </TableCell>
-                  <TableCell>{bairro.ativo ? "Ativo" : "Inativo"}</TableCell>
-                  <TableCell>
+                  <TableCell data-label="Status"><StatusBadge tom={bairro.ativo ? "ativo" : "neutro"}>{bairro.ativo ? "Ativo" : "Inativo"}</StatusBadge></TableCell>
+                  <TableCell data-acoes>
                     <BairroFormDialog
                       bairro={bairro}
                       cidades={cidades ?? []}

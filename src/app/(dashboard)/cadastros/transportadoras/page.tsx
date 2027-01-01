@@ -1,3 +1,4 @@
+import { StatusBadge } from "@/components/status-badge";
 import { requireAdmin } from "@/lib/auth/guards";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,7 +21,7 @@ export default async function TransportadorasPage() {
     .order("nome");
 
   return (
-    <main className="space-y-4 p-6">
+    <main className="space-y-4 p-4 sm:p-6 lg:p-8">
       <PageHeader
         title="Transportadoras"
         action={
@@ -30,7 +31,7 @@ export default async function TransportadorasPage() {
         }
       />
 
-      <Table>
+      <Table stack>
         <TableHeader>
           <TableRow>
             <TableHead>Nome</TableHead>
@@ -43,14 +44,14 @@ export default async function TransportadorasPage() {
           {transportadoras?.length ? (
             transportadoras.map((transportadora) => (
               <TableRow key={transportadora.id}>
-                <TableCell>{transportadora.nome}</TableCell>
-                <TableCell className="font-mono text-xs">
+                <TableCell data-titulo>{transportadora.nome}</TableCell>
+                <TableCell data-label="Regex de validação" className="font-mono text-xs">
                   {transportadora.regex_validacao ?? "—"}
                 </TableCell>
-                <TableCell>
-                  {transportadora.ativo ? "Ativa" : "Inativa"}
+                <TableCell data-label="Status">
+                  <StatusBadge tom={transportadora.ativo ? "ativo" : "neutro"}>{transportadora.ativo ? "Ativa" : "Inativa"}</StatusBadge>
                 </TableCell>
-                <TableCell>
+                <TableCell data-acoes>
                   <TransportadoraFormDialog
                     transportadora={transportadora}
                     trigger={

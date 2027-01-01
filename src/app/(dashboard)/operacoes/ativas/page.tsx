@@ -1,3 +1,5 @@
+import { formatarDataBr } from "@/lib/encomendas/consulta";
+import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
 import { requireAdminOrGerente } from "@/lib/auth/guards";
 import { Button } from "@/components/ui/button";
@@ -59,10 +61,10 @@ export default async function OperacoesAtivasPage() {
   for (const [operacaoId, total] of importadas) quantidadePorOperacao.set(operacaoId, total);
 
   return (
-    <main className="space-y-4 p-6">
-      <h1 className="text-xl font-semibold">Operações ativas</h1>
+    <main className="space-y-4 p-4 sm:p-6 lg:p-8">
+      <PageHeader title="Operações ativas" />
 
-      <Table>
+      <Table stack>
         <TableHeader>
           <TableRow>
             <TableHead>Colaborador</TableHead>
@@ -78,25 +80,25 @@ export default async function OperacoesAtivasPage() {
           {operacoes?.length ? (
             operacoes.map((operacao) => (
               <TableRow key={operacao.id}>
-                <TableCell>
+                <TableCell data-titulo>
                   {colaboradoresPorId.get(operacao.colaborador_id)?.nome ?? "—"}
                 </TableCell>
-                <TableCell>
+                <TableCell data-label="Transportadora">
                   {transportadorasPorId.get(operacao.transportadora_id)?.nome ??
                     "—"}
                 </TableCell>
-                <TableCell>
+                <TableCell data-label="Tipo">
                   {TIPO_EVENTO_LABEL[operacao.tipo_evento]}
                   {!operacao.ativa && " · Inativa"}
                 </TableCell>
-                <TableCell>{operacao.data}</TableCell>
-                <TableCell>
+                <TableCell data-label="Data">{formatarDataBr(operacao.data)}</TableCell>
+                <TableCell data-label="Iniciada em">
                   {new Date(operacao.iniciada_em).toLocaleString("pt-BR")}
                 </TableCell>
-                <TableCell>
+                <TableCell data-label="Quantidade">
                   {quantidadePorOperacao.get(operacao.id) ?? 0}
                 </TableCell>
-                <TableCell className="flex items-center justify-end gap-2">
+                <TableCell data-acoes className="flex items-center justify-end gap-2">
                   <Button
                     variant="ghost"
                     size="sm"

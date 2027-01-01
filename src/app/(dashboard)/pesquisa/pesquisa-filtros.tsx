@@ -1,5 +1,6 @@
 "use client";
 
+import { FiltrosRecolhiveis } from "@/components/filtros-recolhiveis";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -61,9 +62,9 @@ export function PesquisaFiltros({
   const temFiltroAtivo = filtrosParaParams(filtros).toString() !== "";
 
   return (
-    <form onSubmit={aplicar} className="space-y-4 rounded-lg border p-4">
+    <form onSubmit={aplicar} className="space-y-4 rounded-xl border bg-card p-4">
       <div className="flex flex-wrap items-end gap-4">
-        <div className="min-w-64 flex-1 space-y-1">
+        <div className="w-full flex-1 sm:min-w-64 space-y-1">
           <Label htmlFor="pesquisa-codigo">Código ou dados da encomenda</Label>
           <Input
             id="pesquisa-codigo"
@@ -95,6 +96,10 @@ export function PesquisaFiltros({
         </div>
       </div>
 
+      <FiltrosRecolhiveis rotulo="Mais filtros" ativos={
+          filtros.tipos.length + filtros.transportadoras.length + filtros.motoristas.length +
+          filtros.rotas.length + filtros.colaboradores.length
+        }>
       <div className="flex flex-wrap gap-x-8 gap-y-4">
         <GrupoChecklist
           label="Tipo"
@@ -133,6 +138,7 @@ export function PesquisaFiltros({
           className="w-52"
         />
       </div>
+      </FiltrosRecolhiveis>
 
       <div className="flex items-center gap-2">
         <Button type="submit">Pesquisar</Button>

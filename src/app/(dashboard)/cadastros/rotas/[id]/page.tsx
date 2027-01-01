@@ -77,7 +77,7 @@ export default async function RotaDetalhePage({
     .map((b) => ({ id: b.id, nome: b.nome }));
 
   return (
-    <main className="space-y-6 p-6">
+    <main className="space-y-6 p-4 sm:p-6 lg:p-8">
       <Link
         href="/cadastros/rotas"
         className="text-sm text-muted-foreground hover:underline"
@@ -85,14 +85,14 @@ export default async function RotaDetalhePage({
         ← Voltar para Rotas
       </Link>
 
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold">{rota.nome}</h1>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-[1.75rem]">{rota.nome}</h1>
           <p className="text-sm text-muted-foreground">
             {galpao.nome} · {rota.ativa ? "Ativa" : "Inativa"}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <ExportarBairrosPdfButton
             nomeRota={rota.nome}
             bairros={bairrosOrdenados.map((b) => b.nome)}

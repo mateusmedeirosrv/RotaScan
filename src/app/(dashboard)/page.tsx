@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import { createClient } from "@/lib/supabase/server";
 import { PainelPendencias } from "./painel-pendencias";
 
@@ -28,19 +29,12 @@ export default async function HomePage({
   const primeiroNome = (colaborador?.nome ?? user?.email ?? "").split(" ")[0];
 
   return (
-    <main className="space-y-8 p-6">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-bold" style={{ color: "var(--brand-navy)" }}>
-          Bem-vindo, {primeiroNome}
-        </h1>
-        <p className="text-sm text-muted-foreground">Logística last-mile · Jataí/GO</p>
-        <div className="mt-3 h-[3px] w-14 rounded-full brand-stripe" />
-      </div>
+    <main className="space-y-6 p-4 sm:p-6 lg:p-8">
+      <PageHeader title={primeiroNome ? `Olá, ${primeiroNome}` : "Início"} />
 
       <div>
-        <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-          Entregas pendentes por prazo — encomendas conferidas
-        </p>
+        <h2 className="text-lg font-semibold">Entregas pendentes</h2>
+        <p className="mb-4 text-sm text-muted-foreground">Encomendas conferidas, separadas por dia de prazo</p>
         {error ? (
           <p className="text-sm text-red-600">Não foi possível carregar as entregas pendentes.</p>
         ) : (

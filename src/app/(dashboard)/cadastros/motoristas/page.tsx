@@ -1,3 +1,4 @@
+import { StatusBadge } from "@/components/status-badge";
 import { requireAdminOrGerente } from "@/lib/auth/guards";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,7 +24,7 @@ export default async function MotoristasPage() {
   const galpoesPorId = new Map((galpoes ?? []).map((g) => [g.id, g]));
 
   return (
-    <main className="space-y-4 p-6">
+    <main className="space-y-4 p-4 sm:p-6 lg:p-8">
       <PageHeader
         title="Motoristas"
         action={
@@ -40,7 +41,7 @@ export default async function MotoristasPage() {
         </p>
       )}
 
-      <Table>
+      <Table stack>
         <TableHeader>
           <TableRow>
             <TableHead>Nome</TableHead>
@@ -57,16 +58,16 @@ export default async function MotoristasPage() {
           {motoristas?.length ? (
             motoristas.map((motorista) => (
               <TableRow key={motorista.id}>
-                <TableCell>{motorista.nome}</TableCell>
-                <TableCell>
+                <TableCell data-titulo>{motorista.nome}</TableCell>
+                <TableCell data-label="Galpão">
                   {galpoesPorId.get(motorista.galpao_id)?.nome ?? "—"}
                 </TableCell>
-                <TableCell>{motorista.cpf ?? "—"}</TableCell>
-                <TableCell>{motorista.cnh ?? "—"}</TableCell>
-                <TableCell>{motorista.placa ?? "—"}</TableCell>
-                <TableCell>{motorista.telefone ?? "—"}</TableCell>
-                <TableCell>{motorista.ativo ? "Ativo" : "Inativo"}</TableCell>
-                <TableCell className="space-x-1 whitespace-nowrap">
+                <TableCell data-label="CPF">{motorista.cpf ?? "—"}</TableCell>
+                <TableCell data-label="CNH">{motorista.cnh ?? "—"}</TableCell>
+                <TableCell data-label="Placa">{motorista.placa ?? "—"}</TableCell>
+                <TableCell data-label="Telefone">{motorista.telefone ?? "—"}</TableCell>
+                <TableCell data-label="Status"><StatusBadge tom={motorista.ativo ? "ativo" : "neutro"}>{motorista.ativo ? "Ativo" : "Inativo"}</StatusBadge></TableCell>
+                <TableCell data-acoes className="space-x-1 whitespace-nowrap">
                   <MotoristaFormDialog
                     motorista={motorista}
                     galpoes={galpoes ?? []}

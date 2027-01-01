@@ -1,3 +1,4 @@
+import { StatusBadge } from "@/components/status-badge";
 import { requireAdmin } from "@/lib/auth/guards";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,13 +21,13 @@ export default async function CidadesPage() {
     .order("nome");
 
   return (
-    <main className="space-y-4 p-6">
+    <main className="space-y-4 p-4 sm:p-6 lg:p-8">
       <PageHeader
         title="Cidades"
         action={<CidadeFormDialog trigger={<Button>Nova cidade</Button>} />}
       />
 
-      <Table>
+      <Table stack>
         <TableHeader>
           <TableRow>
             <TableHead>Nome</TableHead>
@@ -39,10 +40,10 @@ export default async function CidadesPage() {
           {cidades?.length ? (
             cidades.map((cidade) => (
               <TableRow key={cidade.id}>
-                <TableCell>{cidade.nome}</TableCell>
-                <TableCell>{cidade.uf}</TableCell>
-                <TableCell>{cidade.ativo ? "Ativa" : "Inativa"}</TableCell>
-                <TableCell>
+                <TableCell data-titulo>{cidade.nome}</TableCell>
+                <TableCell data-label="UF">{cidade.uf}</TableCell>
+                <TableCell data-label="Status"><StatusBadge tom={cidade.ativo ? "ativo" : "neutro"}>{cidade.ativo ? "Ativa" : "Inativa"}</StatusBadge></TableCell>
+                <TableCell data-acoes>
                   <CidadeFormDialog
                     cidade={cidade}
                     trigger={

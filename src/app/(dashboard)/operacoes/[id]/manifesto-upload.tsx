@@ -143,7 +143,7 @@ export function ManifestoUpload({ operacaoId }: { operacaoId: string }) {
   }
 
   return (
-    <div className="space-y-3 rounded-lg border p-4">
+    <div className="space-y-3 rounded-xl border bg-card p-4">
       <p className="text-sm font-medium">Importar manifesto (.xlsx)</p>
 
       <input

@@ -56,7 +56,7 @@ export function PainelPendencias({
 
   if (!dias.length) {
     return (
-      <div className="rounded-lg border bg-white p-6 text-center text-sm text-muted-foreground shadow-sm">
+      <div className="rounded-xl border bg-card p-6 text-center text-sm text-muted-foreground shadow-sm">
         Nenhuma encomenda conferida pendente de entrega.
       </div>
     );
@@ -87,7 +87,7 @@ export function PainelPendencias({
   return (
     <div className="space-y-4">
       {/* Paginação: uma página por dia de prazo (D, D+1, D+2...) */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="-mx-4 flex items-stretch gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
         <PaginaLink href={indice > 0 ? linkDia(dias[indice - 1]) : null}>‹ Anterior</PaginaLink>
         {dias.map((d) => {
           const r = rotuloDia(d, hoje);
@@ -95,18 +95,19 @@ export function PainelPendencias({
           return (
             <Link
               key={d}
+              aria-current={d === dia ? "date" : undefined}
               href={linkDia(d)}
               className={cn(
-                "flex flex-col items-center rounded-md border px-3 py-1 text-xs leading-tight transition-colors",
+                "flex min-h-14 shrink-0 flex-col items-center justify-center rounded-lg border px-4 py-1.5 text-xs leading-snug transition-colors",
                 d === dia
-                  ? "border-[--brand-navy] bg-[--brand-navy] text-white"
-                  : "bg-white hover:border-[--brand-orange]/60"
+                  ? "border-brand-ink bg-brand-ink text-white"
+                  : "bg-card hover:border-brand"
               )}
             >
-              <span className="font-semibold">{r.curto}</span>
+              <span className="text-sm font-semibold">{r.curto}</span>
               <span className={d === dia ? "text-white/80" : "text-muted-foreground"}>{r.data}</span>
               {pendentes > 0 && (
-                <span className={cn("font-semibold", d === dia ? "text-orange-200" : "text-orange-600")}>
+                <span className={cn("font-semibold", d === dia ? "text-orange-300" : "text-brand-deep")}>
                   {pendentes} s/ motorista
                 </span>
               )}
@@ -119,25 +120,25 @@ export function PainelPendencias({
       <p className="text-sm text-muted-foreground">
         <strong className="text-foreground">{atual.curto}</strong> ({atual.data}) · {doDia.length} encomenda(s)
         conferida(s) ·{" "}
-        <strong className={totalSem ? "text-orange-600" : "text-green-700"}>{totalSem} sem motorista</strong> ·{" "}
+        <strong className={totalSem ? "text-brand-deep" : "text-green-700"}>{totalSem} sem motorista</strong> ·{" "}
         {doDia.length - totalSem} com motorista
       </p>
 
       {grupos.map((g) => (
-        <div key={g.nome} className="rounded-lg border bg-white shadow-sm">
+        <div key={g.nome} className="rounded-xl border bg-card">
           <div className="flex flex-wrap items-baseline justify-between gap-2 border-b px-4 py-3">
-            <span className="font-semibold" style={{ color: "var(--brand-navy)" }}>
+            <span className="text-base font-semibold">
               {g.nome}
             </span>
             <span className="text-xs text-muted-foreground">
-              <strong className={g.semMotorista ? "text-orange-600" : "text-green-700"}>
+              <strong className={g.semMotorista ? "text-brand-deep" : "text-green-700"}>
                 {g.semMotorista} sem motorista
               </strong>{" "}
               · {g.itens.length - g.semMotorista} com motorista · {g.itens.length} no total
             </span>
           </div>
           <div className="overflow-x-auto">
-            <Table>
+            <Table stack bare>
               <TableHeader>
                 <TableRow>
                   <TableHead>Motorista</TableHead>
@@ -153,29 +154,29 @@ export function PainelPendencias({
               <TableBody>
                 {g.itens.map((l) => (
                   <TableRow key={l.encomenda_id} className={cn(!l.motorista && "bg-orange-50/60")}>
-                    <TableCell className="whitespace-nowrap">
+                    <TableCell data-titulo className="whitespace-nowrap">
                       {l.motorista ? (
                         <span>
                           {l.motorista}
                           {l.rota && <span className="ml-1 text-xs text-muted-foreground">· {l.rota}</span>}
                         </span>
                       ) : (
-                        <span className="rounded bg-orange-100 px-1.5 py-0.5 text-xs font-semibold text-orange-700">
+                        <span className="rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-semibold text-brand-deep">
                           Sem motorista
                         </span>
                       )}
                     </TableCell>
-                    <TableCell className="font-mono">{l.nr_entrega ?? ""}</TableCell>
-                    <TableCell>{l.nota_fiscal ?? ""}</TableCell>
-                    <TableCell>{volume(l)}</TableCell>
-                    <TableCell className="max-w-48 truncate" title={l.nome_pessoa ?? undefined}>
+                    <TableCell data-label="Nr. Entrega" className="font-mono">{l.nr_entrega ?? ""}</TableCell>
+                    <TableCell data-label="Nota Fiscal">{l.nota_fiscal ?? ""}</TableCell>
+                    <TableCell data-label="Vol.">{volume(l)}</TableCell>
+                    <TableCell data-label="Destinatário" className="max-w-48 truncate" title={l.nome_pessoa ?? undefined}>
                       {l.nome_pessoa ?? ""}
                     </TableCell>
-                    <TableCell className="max-w-64 truncate" title={l.endereco ?? undefined}>
+                    <TableCell data-label="Endereço" className="max-w-64 truncate" title={l.endereco ?? undefined}>
                       {l.endereco ?? ""}
                     </TableCell>
-                    <TableCell>{l.bairro ?? ""}</TableCell>
-                    <TableCell className="whitespace-nowrap">
+                    <TableCell data-label="Bairro">{l.bairro ?? ""}</TableCell>
+                    <TableCell data-label="Prazo" className="whitespace-nowrap">
                       {formatarDataBr(l.prazo_final) || l.prazo_texto || ""}
                       {l.atrasada && (
                         <span className="ml-1 text-xs font-semibold text-red-600">atrasada</span>
@@ -195,11 +196,11 @@ export function PainelPendencias({
 function PaginaLink({ href, children }: { href: string | null; children: React.ReactNode }) {
   if (!href) {
     return (
-      <span className="rounded-md border px-3 py-2 text-xs text-muted-foreground/50">{children}</span>
+      <span className="hidden items-center rounded-lg border px-3 text-sm text-muted-foreground/60 sm:flex">{children}</span>
     );
   }
   return (
-    <Link href={href} className="rounded-md border bg-white px-3 py-2 text-xs hover:border-[--brand-orange]/60">
+    <Link href={href} className="hidden items-center rounded-lg border bg-card px-3 text-sm hover:border-brand sm:flex">
       {children}
     </Link>
   );

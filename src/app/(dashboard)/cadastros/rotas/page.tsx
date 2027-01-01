@@ -1,3 +1,4 @@
+import { StatusBadge } from "@/components/status-badge";
 import Link from "next/link";
 import { requireAdminOrGerente } from "@/lib/auth/guards";
 import { Button } from "@/components/ui/button";
@@ -29,7 +30,7 @@ export default async function RotasPage() {
   }
 
   return (
-    <main className="space-y-4 p-6">
+    <main className="space-y-4 p-4 sm:p-6 lg:p-8">
       <PageHeader
         title="Rotas"
         action={
@@ -46,7 +47,7 @@ export default async function RotasPage() {
         </p>
       )}
 
-      <Table>
+      <Table stack>
         <TableHeader>
           <TableRow>
             <TableHead>Nome</TableHead>
@@ -60,7 +61,7 @@ export default async function RotasPage() {
           {rotas?.length ? (
             rotas.map((rota) => (
               <TableRow key={rota.id}>
-                <TableCell>
+                <TableCell data-titulo>
                   <Link
                     href={`/cadastros/rotas/${rota.id}`}
                     className="underline-offset-2 hover:underline"
@@ -68,12 +69,12 @@ export default async function RotasPage() {
                     {rota.nome}
                   </Link>
                 </TableCell>
-                <TableCell>
+                <TableCell data-label="Galpão">
                   {galpoesPorId.get(rota.galpao_id)?.nome ?? "—"}
                 </TableCell>
-                <TableCell>{contagemPorRota.get(rota.id) ?? 0}</TableCell>
-                <TableCell>{rota.ativa ? "Ativa" : "Inativa"}</TableCell>
-                <TableCell>
+                <TableCell data-label="Bairros">{contagemPorRota.get(rota.id) ?? 0}</TableCell>
+                <TableCell data-label="Status"><StatusBadge tom={rota.ativa ? "ativo" : "neutro"}>{rota.ativa ? "Ativa" : "Inativa"}</StatusBadge></TableCell>
+                <TableCell data-acoes>
                   <Button
                     variant="ghost"
                     size="sm"

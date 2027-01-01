@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
 import { requireAuth } from "@/lib/auth/guards";
 import { Button } from "@/components/ui/button";
@@ -54,8 +55,8 @@ export default async function PesquisaImportacaoPage({
   }
 
   return (
-    <main className="space-y-4 p-6">
-      <h1 className="text-xl font-semibold">Pesquisa</h1>
+    <main className="space-y-4 p-4 sm:p-6 lg:p-8">
+      <PageHeader title="Pesquisa" />
       <PesquisaAbas ativa="importacao" />
 
       <ImportacaoFiltros

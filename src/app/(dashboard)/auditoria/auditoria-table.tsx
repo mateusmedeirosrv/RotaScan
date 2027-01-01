@@ -68,7 +68,7 @@ export function AuditoriaTable({
         </Select>
       </div>
 
-      <Table>
+      <Table stack>
         <TableHeader>
           <TableRow>
             <TableHead>Data/Hora</TableHead>
@@ -82,13 +82,13 @@ export function AuditoriaTable({
           {linhasFiltradas.length ? (
             linhasFiltradas.map((linha) => (
               <TableRow key={linha.id}>
-                <TableCell>{new Date(linha.criado_em).toLocaleString("pt-BR")}</TableCell>
-                <TableCell>{linha.tipo}</TableCell>
-                <TableCell>
+                <TableCell data-titulo>{new Date(linha.criado_em).toLocaleString("pt-BR")}</TableCell>
+                <TableCell data-label="Tipo">{linha.tipo}</TableCell>
+                <TableCell data-label="Usuário">
                   {linha.usuario_id ? nomesPorUsuarioId.get(linha.usuario_id) ?? "—" : "—"}
                 </TableCell>
-                <TableCell>{linha.descricao}</TableCell>
-                <TableCell className="max-w-xs truncate font-mono text-xs text-muted-foreground">
+                <TableCell data-label="Descrição">{linha.descricao}</TableCell>
+                <TableCell data-label="Dados" className="max-w-xs truncate font-mono text-xs text-muted-foreground">
                   {formatarDados(linha.dados)}
                 </TableCell>
               </TableRow>

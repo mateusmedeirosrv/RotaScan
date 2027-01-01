@@ -1,3 +1,6 @@
+import { formatarDataBr } from "@/lib/encomendas/consulta";
+import { StatusBadge } from "@/components/status-badge";
+import { PageHeader } from "@/components/page-header";
 import Link from "next/link";
 import { requireAuth } from "@/lib/auth/guards";
 import { Button } from "@/components/ui/button";
@@ -101,9 +104,10 @@ export default async function OperacoesPage({
   const colaboradorMap = new Map((colaboradores ?? []).map((c) => [c.id, c.nome]));
 
   return (
-    <main className="space-y-4 p-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold">Operações</h1>
+    <main className="space-y-4 p-4 sm:p-6 lg:p-8">
+      <PageHeader
+        title="Operações"
+        action={
         <OperacaoFormDialog
           transportadoras={transportadorasAtivas}
           galpoes={galpoesAtivos}
@@ -116,7 +120,8 @@ export default async function OperacoesPage({
             </Button>
           }
         />
-      </div>
+        }
+      />
 
       {!transportadorasAtivas.length && (
         <p className="text-sm text-muted-foreground">
@@ -142,7 +147,7 @@ export default async function OperacoesPage({
         dataSelecionada={selectedData}
       />
 
-      <Table>
+      <Table stack>
         <TableHeader>
           <TableRow>
             <TableHead>Colaborador</TableHead>
@@ -164,23 +169,25 @@ export default async function OperacoesPage({
               const galpao = galpoes?.find((g) => g.id === operacao.galpao_id);
               return (
                 <TableRow key={operacao.id}>
-                  <TableCell>{colaboradorMap.get(operacao.colaborador_id) ?? "—"}</TableCell>
-                  <TableCell>{galpao?.nome ?? "—"}</TableCell>
-                  <TableCell>{transportadora?.nome ?? "—"}</TableCell>
-                  <TableCell>{TIPO_EVENTO_LABEL[operacao.tipo_evento]}</TableCell>
-                  <TableCell>{operacao.data}</TableCell>
-                  <TableCell>
-                    {operacao.status === "EM_ANDAMENTO"
-                      ? "Em andamento"
-                      : "Finalizada"}
-                    {!operacao.ativa && " · Inativa"}
+                  <TableCell data-titulo>{colaboradorMap.get(operacao.colaborador_id) ?? "—"}</TableCell>
+                  <TableCell data-label="Galpão">{galpao?.nome ?? "—"}</TableCell>
+                  <TableCell data-label="Transportadora">{transportadora?.nome ?? "—"}</TableCell>
+                  <TableCell data-label="Tipo">{TIPO_EVENTO_LABEL[operacao.tipo_evento]}</TableCell>
+                  <TableCell data-label="Data">{formatarDataBr(operacao.data)}</TableCell>
+                  <TableCell data-label="Status">
+                    <span className="inline-flex flex-wrap gap-1">
+                      <StatusBadge tom={operacao.status === "EM_ANDAMENTO" ? "andamento" : "neutro"}>
+                        {operacao.status === "EM_ANDAMENTO" ? "Em andamento" : "Finalizada"}
+                      </StatusBadge>
+                      {!operacao.ativa && <StatusBadge tom="neutro">Inativa</StatusBadge>}
+                    </span>
                   </TableCell>
-                  <TableCell>
+                  <TableCell data-label="Quantidade">
                     {quantidadePorOperacao.get(operacao.id) ?? 0}
                   </TableCell>
-                  <TableCell>
+                  <TableCell data-acoes>
                     <Button
-                      variant="ghost"
+                      variant="outline"
                       size="sm"
                       nativeButton={false}
                       render={<Link href={`/operacoes/${operacao.id}`} />}

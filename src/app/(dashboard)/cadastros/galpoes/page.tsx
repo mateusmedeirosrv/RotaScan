@@ -1,3 +1,4 @@
+import { StatusBadge } from "@/components/status-badge";
 import { requireAdmin } from "@/lib/auth/guards";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,7 +23,7 @@ export default async function GalpoesPage() {
   const cidadesPorId = new Map((cidades ?? []).map((c) => [c.id, c]));
 
   return (
-    <main className="space-y-4 p-6">
+    <main className="space-y-4 p-4 sm:p-6 lg:p-8">
       <PageHeader
         title="Galpões"
         action={
@@ -39,7 +40,7 @@ export default async function GalpoesPage() {
         </p>
       )}
 
-      <Table>
+      <Table stack>
         <TableHeader>
           <TableRow>
             <TableHead>Nome</TableHead>
@@ -55,13 +56,13 @@ export default async function GalpoesPage() {
               const cidade = cidadesPorId.get(galpao.cidade_id);
               return (
                 <TableRow key={galpao.id}>
-                  <TableCell>{galpao.nome}</TableCell>
-                  <TableCell>
+                  <TableCell data-titulo>{galpao.nome}</TableCell>
+                  <TableCell data-label="Cidade">
                     {cidade ? `${cidade.nome} - ${cidade.uf}` : "—"}
                   </TableCell>
-                  <TableCell>{galpao.endereco ?? "—"}</TableCell>
-                  <TableCell>{galpao.ativo ? "Ativo" : "Inativo"}</TableCell>
-                  <TableCell>
+                  <TableCell data-label="Endereço">{galpao.endereco ?? "—"}</TableCell>
+                  <TableCell data-label="Status"><StatusBadge tom={galpao.ativo ? "ativo" : "neutro"}>{galpao.ativo ? "Ativo" : "Inativo"}</StatusBadge></TableCell>
+                  <TableCell data-acoes>
                     <GalpaoFormDialog
                       galpao={galpao}
                       cidades={cidades ?? []}

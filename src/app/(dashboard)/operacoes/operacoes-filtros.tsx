@@ -1,5 +1,6 @@
 "use client";
 
+import { FiltrosRecolhiveis } from "@/components/filtros-recolhiveis";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -85,8 +86,17 @@ export function OperacoesFiltros({
     filtros.status.length > 0 ||
     !!filtros.data;
 
+  const totalAtivos =
+    colaboradoresSelecionados.length +
+    galpoesSelecionados.length +
+    transportadorasSelecionadas.length +
+    tiposSelecionados.length +
+    statusSelecionados.length +
+    (dataSelecionada ? 1 : 0);
+
   return (
-    <div className="rounded-lg border p-4 space-y-4">
+    <FiltrosRecolhiveis ativos={totalAtivos}>
+    <div className="rounded-xl border bg-card p-4 space-y-4">
       <div className="flex flex-wrap gap-x-8 gap-y-4">
         <GrupoChecklist
           label="Colaborador"
@@ -127,7 +137,7 @@ export function OperacoesFiltros({
               type="date"
               value={filtros.data}
               onChange={(e) => setFiltro("data", e.target.value)}
-              className="w-36"
+              className="w-40"
             />
             {filtros.data && (
               <button
@@ -150,5 +160,6 @@ export function OperacoesFiltros({
         </Button>
       </div>
     </div>
+    </FiltrosRecolhiveis>
   );
 }

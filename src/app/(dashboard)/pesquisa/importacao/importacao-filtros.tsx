@@ -44,7 +44,7 @@ export function ImportacaoFiltros({
   const temFiltroAtivo = filtrosImportacaoParaParams(filtros).toString() !== "";
 
   return (
-    <form onSubmit={aplicar} className="space-y-4 rounded-lg border p-4">
+    <form onSubmit={aplicar} className="space-y-4 rounded-xl border bg-card p-4">
       <div className="grid gap-4 md:grid-cols-3">
         <div className="space-y-1">
           <Label htmlFor="importacao-remessa">Remessa</Label>
@@ -66,7 +66,7 @@ export function ImportacaoFiltros({
       </div>
 
       <div className="flex flex-wrap items-end gap-4">
-        <div className="min-w-64 flex-1 space-y-1">
+        <div className="w-full flex-1 sm:min-w-64 space-y-1">
           <Label htmlFor="importacao-texto">Qualquer dado</Label>
           <Input {...campo("texto")} placeholder="Endereço, bairro, CEP, remetente, placa..." />
         </div>

@@ -45,7 +45,7 @@ export function SenhaOverrideForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-md space-y-4 rounded-lg border p-4">
+    <form onSubmit={handleSubmit} className="max-w-md space-y-4 rounded-xl border bg-card p-4">
       <h2 className="text-sm font-medium">Senha de override</h2>
 
       <div className="space-y-1">
