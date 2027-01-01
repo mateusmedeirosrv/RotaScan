@@ -51,3 +51,5 @@ public/sw*
 # Supabase CLI cache e documentos pessoais
 supabase/.temp/
 Correcoes/
+Exemplo/
+.claude/settings.local.json
